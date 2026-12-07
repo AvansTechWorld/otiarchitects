@@ -154,22 +154,6 @@ def locations_html(R):
                   + (f'<button class="link" type="button" data-map="{E(l["mapUrl"])}">View on map</button>' if l.get('mapUrl') else '') + '</div>')
     areas = ''.join(f'<span>{E(a)}</span>' for a in site.get('areas', []))
     return f'<section class="sec"><div class="wrap"><h2>Where we work.</h2><p class="lead">Port Moresby based, active across Papua New Guinea.</p><div class="locs">{cells}</div><div class="areas"><p class="kicker">Areas served</p><div class="areachips">{areas}</div></div></div></section>'
-def pmap(R):
-    def cnt(keys):
-        return sum(1 for p in projects if any(k in p['location'].lower() for k in keys))
-    pins = [
-        ('Port Moresby', 78, 70, 'https://maps.google.com/?q=Port+Moresby+Papua+New+Guinea', cnt(['port moresby', 'boroko', 'waigani', 'gerehu', 'gordons', 'korobosea', 'paga', 'mile', 'ncd'])),
-        ('Lae', 62, 44, 'https://maps.google.com/?q=Lae+Papua+New+Guinea', cnt(['lae'])),
-        ('Daru', 22, 78, 'https://maps.google.com/?q=Daru+Papua+New+Guinea', cnt(['daru', 'western province'])),
-    ]
-    dots = ''.join(f'<g class="pin" data-map="{E(u)}" role="button" tabindex="0" aria-label="Open {E(n)} on map, {c} projects"><circle cx="{x}%" cy="{y}%" r="6"/><circle cx="{x}%" cy="{y}%" r="11" class="ring"/><text x="{x}%" y="{y-5}%" text-anchor="middle">{E(n)}</text><text x="{x}%" y="{y+1.5}%" text-anchor="middle" class="cnt">{c}</text></g>' for n, x, y, u, c in pins)
-    legend = ''.join(f'<li><button type="button" class="link" data-map="{E(u)}">{E(n)}</button><span>{c} project{"s" if c != 1 else ""}</span></li>' for n, x, y, u, c in pins)
-    return (f'<section class="sec tint"><div class="wrap"><h2>Our footprint.</h2><p class="lead">Port Moresby based, active across Papua New Guinea. Click a pin or a name to open the location.</p>'
-            f'<div class="pmap"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-label="Map of Papua New Guinea with project locations">'
-            f'<path d="M10,38 Q16,28 28,26 Q44,22 60,24 Q76,26 84,32 Q90,38 88,46 Q86,54 80,60 Q72,68 60,70 Q48,72 38,68 Q26,64 18,56 Q10,48 10,38 Z" class="land"/>'
-            f'<path d="M4,48 Q7,44 11,42" class="island"/>'
-            f'<path d="M88,46 Q92,44 94,48" class="island"/>{dots}</svg>'
-            f'<ul class="pmap-legend">{legend}</ul></div></div></section>')
 ND = '<div class="nd" aria-hidden="true"></div>'
 def card(p, i, R):
     live = p['status'] == 'current'; cl = f'<p class="cl">{E(p["client"])}</p>' if p.get('client') else ''
@@ -249,7 +233,7 @@ def home(R):
             f'<section id="services" class="sec tint"><div class="wrap"><h2>Our services.</h2><p class="lead">Residential, industrial, commercial and institutional projects, in one or more of the following services.</p><div class="svcs">{svcs}</div></div></section>'
             f'{gallery(R)}{places(R)}'
             f'<section class="sec"><div class="wrap"><h2>Clients we have worked for.</h2>{clients_html(R)}</div></section>'
-            + faq_html(R) + locations_html(R) + pmap(R) + cta(R, h='Have a project in mind?', t='Email us a short description of your project, its location and your timeline. We reply by phone or email.'))
+            + faq_html(R) + locations_html(R) + cta(R, h='Have a project in mind?', t='Email us a short description of your project, its location and your timeline. We reply by phone or email.'))
 page('index.html', f'{site["short"]} | Architects in {site["city"]}, PNG', f'Nationally owned architects and project managers in {site["city"]}. Residential, commercial, industrial and institutional buildings across PNG since 1996.', home, home=True)
 def about(R):
     tl = ''.join(f'<li class="reveal"><b>{E(t["y"])}</b>{E(t["t"])}</li>' for t in site['timeline']); cr = ''.join(f'<div class="reveal"><b>{E(c["b"])}</b>{E(c["t"])}</div>' for c in site['credentials'])
@@ -290,8 +274,8 @@ def cpage(R):
     ph_ = ' / '.join(f'<a href="tel:{p["tel"]}">{p["label"]}</a>' for p in site['phones'])
     return (seo_ld(include_faq=True) + PH(R, 'Contact', 'Contact us.', 'Tell us about your project, its location and your timeline. We reply by phone or email.')
             + f'<section class="sec"><div class="wrap"><p><a class="btn big" href="{MAIL}"{ENQ}>Start a project</a></p>'
-            + f'<ul class="cd"><li><small>Email</small><a href="{MAIL}"{ENQ}>{EM}</a> <button class="cp" type="button" data-mpchoose>Choose Gmail, Outlook or app</button></li><li><small>Phone</small>{ph_}</li><li><small>Postal</small><strong>{E(site["postal"])}</strong></li></ul></div></section>' + pmap(R)
-            + faq_html(R) + locations_html(R) + pmap(R))
+            + f'<ul class="cd"><li><small>Email</small><a href="{MAIL}"{ENQ}>{EM}</a> <button class="cp" type="button" data-mpchoose>Choose Gmail, Outlook or app</button></li><li><small>Phone</small>{ph_}</li><li><small>Postal</small><strong>{E(site["postal"])}</strong></li></ul></div></section>'
+            + faq_html(R) + locations_html(R))
 page('contact.html', f'Contact | {site["name"]}', f'Contact {site["name"]} in {site["city"]} to discuss your project.', cpage)
 CDNNOTE = ' and delivered through Cloudflare, which processes visitors\u2019 IP addresses to deliver pages quickly and to block attacks' if site.get('cdn') == 'cloudflare' else ''
 def priv(R):
