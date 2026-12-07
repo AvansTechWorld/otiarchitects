@@ -109,10 +109,10 @@ def dlg():
             f'<p class="alt2">Or call {ph}, or email <a href="mailto:{E(EM)}">{E(EM)}</a> <button class="cp" type="button" data-copy="{E(EM)}">Copy address</button></p></div></dialog>')
 def footer(R):
     ph = ''.join(f'<a href="tel:{p["tel"]}">{p["label"]}</a>' for p in site['phones'])
-    return (f'</main><footer><div class="wrap fg"><div>{img("logo-light.png", site["name"], R, "fl-logo")}<p>Nationally owned architects and project managers, {site["city"]}, Papua New Guinea.</p><p class="geo"><span class="tick" aria-hidden="true"><i></i><i></i><i></i></span>9.4438&deg; S, 147.1803&deg; E</p></div>'
+    return (f'</main><footer><div class="wrap bw wm" aria-hidden="true"><div class="bigword">OTI</div></div><div class="wrap fg"><div>{img("logo-light.png", site["name"], R, "fl-logo")}<p>Nationally owned architects and project managers, {site["city"]}, Papua New Guinea.</p></div>'
             f'<div class="fn"><p class="fh">Navigation</p>{"".join("<a href='" + R + h + "'>" + l + "</a>" for h, l in NAV)}</div>'
             f'<div class="fc"><p class="fh">Contact</p><a href="{MAIL}"{ENQ}>{EM}</a>{ph}<p>{E(site["postal"])}</p></div></div>'
-            f'{TAPA}<div class="wrap bw" aria-hidden="true"><div class="bigword">OTI</div></div><div class="wrap fl"><span>&copy; {YEAR} {E(site["name"])}</span><a href="{R}privacy.html">Privacy and security</a><a href="{R}legal.html">Legal notice</a><button class="mt" type="button">Pause animation</button></div></footer>'
+            f'{TAPA}<div class="wrap fl"><span>&copy; {YEAR} {E(site["name"])}</span><a href="{R}privacy.html">Privacy and security</a><a href="{R}legal.html">Legal notice</a><button class="mt" type="button">Pause animation</button></div></footer>'
             + dlg() + mailpick() + '<div class="curtain" aria-hidden="true"></div>' + (f'<button class="wa-fab" type="button" data-wa="{E(WA)}" aria-label="Chat on WhatsApp">WhatsApp</button>' if WA else '') + f'<nav class="dock" aria-label="Quick contact"><a href="tel:{site["phones"][0]["tel"]}">Call</a><a href="{MAIL}"{ENQ}>Email</a>' + (f'<a href="#" data-wa="{E(WA)}">WhatsApp</a>' if WA else '') + '</nav><script src="' + R + 'assets/js/app.js" defer></script></body></html>')
 def page(path, title, desc, body, cur=None, home=False):
     R = BASE if path == '404.html' else '../' * path.count('/')
@@ -151,7 +151,7 @@ def locations_html(R):
     cells = ''
     for l in locations:
         cells += (f'<div class="loc reveal"><h3>{E(l["name"])}</h3><p>{E(l["address"])}</p><p><a href="tel:{E(l["phone"])}">{E(l["phoneLabel"])}</a></p><p class="hours">{E(l["hours"])}</p>'
-                  + (f'<button class="link" type="button" data-map="{E(l["mapUrl"])}">View on map</button>' if l.get('mapUrl') else '') + '</div>')
+                                     + '</div>')
     areas = ''.join(f'<span>{E(a)}</span>' for a in site.get('areas', []))
     return f'<section class="sec"><div class="wrap"><h2>Where we work.</h2><p class="lead">Port Moresby based, active across Papua New Guinea.</p><div class="locs">{cells}</div><div class="areas"><p class="kicker">Areas served</p><div class="areachips">{areas}</div></div></div></section>'
 ND = '<div class="nd" aria-hidden="true"></div>'
@@ -230,7 +230,7 @@ def home(R):
     feat = ''.join(card(p, projects.index(p), R) for p in projects if p.get('featured'))
     facts = ''.join(f'<div class="fact"><b>{E(f["b"])}</b><span>{E(f["s"])}</span></div>' for f in site['facts'])
     fig = f'<figure class="fig">{img("lae-central.jpg", "Lae Central Complex, a yellow market building with sharp pitched roof forms", R)}{img("atrium.jpg", "Glazed barrel-vault atrium in an OTI project", R, "ins")}<figcaption>Lae Central Complex, 1987. Design architect Alama Oti.</figcaption></figure>'
-    return (seo_ld(include_faq=True) + f'<div class="hero"><div class="wrap hero-grid"><div><p class="kicker kk"><span class="tick" aria-hidden="true"><i></i><i></i><i></i></span>Architects in {E(site["city"])}, Papua New Guinea</p><h1>{E(h["title"])}</h1><p class="sub">{E(h["sub"])}</p><div class="actions"><a class="btn" href="{MAIL}"{ENQ}>Email us about your project</a><a class="btn line" href="{R}projects.html">View projects</a></div></div>'
+    return (seo_ld(include_faq=True) + f'<div class="hero"><div class="wrap hero-grid"><div><p class="kicker kk">Architects in {E(site["city"])}, Papua New Guinea</p><h1>{E(h["title"])}</h1><p class="sub">{E(h["sub"])}</p><div class="actions"><a class="btn" href="{MAIL}"{ENQ}>Email us about your project</a><a class="btn line" href="{R}projects.html">View projects</a></div></div>'
             f'<figure class="mark">{DRAW.replace("@R@", R).replace("@CITY@", E(site["city"]))}<figcaption>Workers Mutual Centre, 2001</figcaption></figure></div></div>'
             f'<div class="facts"><div class="wrap">{facts}</div></div>'
             f'<section class="sec"><div class="wrap split"><div><h2>Working together is how we build.</h2>{"".join(LEAD(t) for t in site["aboutShort"])}<p><a class="link" href="{R}about.html">About OTI Architects</a></p></div>{fig}</div></section>{ND}'
