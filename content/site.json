@@ -94,6 +94,20 @@
     }
   ],
   "cdn": "",
+  "whatsapp": "+67571599034",
+  "bookingUrl": "",
+  "social": {
+    "facebook": "",
+    "linkedin": "",
+    "instagram": ""
+  },
+  "areas": [
+    "Port Moresby",
+    "Lae",
+    "Daru",
+    "Western Province",
+    "Nationwide"
+  ],
   "formEndpoint": "",
   "formKey": "",
   "workNote": "A selection from our portfolio. More projects are being added."

@@ -8,6 +8,10 @@ ROOT = os.path.dirname(os.path.abspath(__file__)); C = ROOT + '/content'; S = RO
 E = html.escape; errors = []; warnings = []
 def load(n): return json.load(open(f'{C}/{n}.json', encoding='utf-8'))
 site, projects, services, team, clients = (load(n) for n in ('site', 'projects', 'services', 'team', 'clients'))
+testimonials = load('testimonials') if os.path.exists(f'{C}/testimonials.json') else []
+faq = load('faq') if os.path.exists(f'{C}/faq.json') else []
+packages = load('packages') if os.path.exists(f'{C}/packages.json') else []
+locations = load('locations') if os.path.exists(f'{C}/locations.json') else []
 BASE = site.get('base', '/'); URL = site.get('url', '').rstrip('/'); YEAR = datetime.date.today().year
 # ---------------- validation (plain-English messages for editors) ----------------
 def need(d, keys, where):
@@ -109,7 +113,7 @@ def footer(R):
             f'<div class="fn"><p class="fh">Navigation</p>{"".join("<a href='" + R + h + "'>" + l + "</a>" for h, l in NAV)}</div>'
             f'<div class="fc"><p class="fh">Contact</p><a href="{MAIL}"{ENQ}>{EM}</a>{ph}<p>{E(site["postal"])}</p></div></div>'
             f'{TAPA}<div class="wrap bw" aria-hidden="true"><div class="bigword">OTI</div></div><div class="wrap fl"><span>&copy; {YEAR} {E(site["name"])}</span><a href="{R}privacy.html">Privacy and security</a><a href="{R}legal.html">Legal notice</a><button class="mt" type="button">Pause animation</button></div></footer>'
-            + dlg() + mailpick() + '<div class="curtain" aria-hidden="true"></div>' + f'<nav class="dock" aria-label="Quick contact"><a href="tel:{site["phones"][0]["tel"]}">Call</a><a href="{MAIL}"{ENQ}>Email</a></nav><script src="{R}assets/js/app.js" defer></script></body></html>')
+            + dlg() + mailpick() + '<div class="curtain" aria-hidden="true"></div>' + (f'<button class="wa-fab" type="button" data-wa="{E(WA)}" aria-label="Chat on WhatsApp">WhatsApp</button>' if WA else '') + f'<nav class="dock" aria-label="Quick contact"><a href="tel:{site["phones"][0]["tel"]}">Call</a><a href="{MAIL}"{ENQ}>Email</a>' + (f'<a href="#" data-wa="{E(WA)}">WhatsApp</a>' if WA else '') + '</nav><script src="' + R + 'assets/js/app.js" defer></script></body></html>')
 def page(path, title, desc, body, cur=None, home=False):
     R = BASE if path == '404.html' else '../' * path.count('/')
     out = f'{DIST}/{path}'; os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -120,6 +124,57 @@ def PH(R, crumb, h1, lead): return ph(crumb, h1, lead).replace('{R}', R)
 def cta(R, h='Have a project in mind?', t='Email us a short description of your project, its location and your timeline.'):
     return f'<div class="band"><div class="wrap"><h2>{h}</h2><p class="lead">{t}</p><div class="actions"><a class="btn light" href="{MAIL}"{ENQ}>Email {E(site["short"])}</a><a class="btn ghost" href="{R}projects.html">View projects</a></div><p class="tok">Kam toktok wantaim mipela. <span>Come and talk with us.</span></p></div>{TAPA}</div>'
 LEAD = lambda t: '<p class="lead">' + E(t) + '</p>'
+# ---------- conversion helpers ----------
+def wa_link():
+    n = (site.get('whatsapp') or '').strip().replace(' ', '').replace('+', '')
+    if not n: return ''
+    msg = 'Hello ' + site['short'] + ', I found your website and would like to discuss a project.'
+    from urllib.parse import quote
+    return 'https://wa.me/' + n + '?text=' + quote(msg)
+WA = wa_link()
+def estimator_html(R):
+    opts = ''.join(f'<option value="{E(s["title"])}">{E(s["title"])}</option>' for s in services)
+    return (f'<section class="sec tint" id="estimator"><div class="wrap"><h2>Estimate your project cost.</h2><p class="note">A quick ballpark to help you plan. We confirm a fixed fee after a short scoping call.</p>'
+            f'<form id="estForm" class="est"><div class="g2"><div class="f"><label for="e-type">Project type</label><select id="e-type" name="type">{opts}</select></div>'
+            f'<div class="f"><label for="e-area">Approx. floor area (m²)</label><input id="e-area" name="area" type="number" min="20" max="10000" value="120"></div></div>'
+            f'<div class="f"><label for="e-finish">Finish level</label><select id="e-finish" name="finish"><option value="1">Standard</option><option value="1.35">Premium</option><option value="1.7">High-end</option></select></div>'
+            f'<button class="btn" type="button" id="e-calc">Calculate estimate</button><p id="e-out" class="estout" aria-live="polite"></p>'
+            f'<p class="alt2">Like the number? <a href="#" data-enquire>Start a project</a> and we will confirm a fixed fee.</p></form></div></section>')
+def seo_ld(include_faq=False):
+    org = {"@context":"https://schema.org","@type":"ProfessionalService","name":site['name'],"image":(URL + '/assets/images/logo.png' if URL else ''),"telephone":[p['tel'] for p in site['phones']],"email":EM,"address":{"@type":"PostalAddress","streetAddress":site.get('postal',''),"addressLocality":site['city'],"addressCountry":"PG"},"areaServed":site.get('areas',[]),"url":(URL + '/' if URL else '')}
+    if site.get('whatsapp'): org['contactPoint'] = {"@type":"ContactPoint","telephone":site['whatsapp'],"contactType":"customer service","availableLanguage":"en"}
+    out = '<script type="application/ld+json">' + json.dumps(org).replace('<','\\u003c') + '</script>'
+    if include_faq and faq:
+        fq = {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":f['q'],"acceptedAnswer":{"@type":"Answer","text":f['a']}} for f in faq]}
+        out += '<script type="application/ld+json">' + json.dumps(fq).replace('<','\\u003c') + '</script>'
+    svcs = {"@context":"https://schema.org","@type":"ItemList","itemListElement":[{"@type":"Service","name":s['title'],"description":s['text'],"provider":{"@type":"Organization","name":site['name']}} for s in services]}
+    out += '<script type="application/ld+json">' + json.dumps(svcs).replace('<','\\u003c') + '</script>'
+    return out
+def testimonials_html(R):
+    if not testimonials: return ''
+    cells = ''.join(f'<figure class="tcard reveal"><blockquote>{E(t["quote"])}</blockquote><figcaption><b>{E(t["name"])}</b><span>{E(t.get("role", ""))}</span></figcaption></figure>' for t in testimonials)
+    return f'<section class="sec tint"><div class="wrap"><h2>What clients say.</h2><p class="note">Trusted by government, schools, industry and commercial clients across Papua New Guinea.</p><div class="tgrid">{cells}</div></div></section>'
+def faq_html(R, with_schema=True):
+    if not faq: return ''
+    items = ''.join(f'<details class="faq"><summary>{E(f["q"])}</summary><div class="fa"><p>{E(f["a"])}</p></div></details>' for f in faq)
+    return f'<section class="sec" id="faq"><div class="wrap"><h2>Frequently asked questions.</h2><p class="note">Quick answers to the questions we hear most often.</p><div class="faqs">{items}</div></div></section>'
+def packages_html(R):
+    if not packages: return ''
+    cards = ''
+    for p in packages:
+        feats = ''.join(f'<li>{E(f)}</li>' for f in p.get('features', []))
+        cls = 'pkg highlight' if p.get('highlight') else 'pkg'
+        cards += (f'<article class="{cls} reveal"><h3>{E(p["title"])}</h3><p class="price">{E(p["price"])}</p><p>{E(p["text"])}</p><ul>{feats}</ul>'
+                  f'<a class="btn" href="{MAIL}"{ENQ}>Start a project</a></article>')
+    return f'<section class="sec tint"><div class="wrap"><h2>Service packages.</h2><p class="note">Clear scope, clear price. We tailor every commission to your project.</p><div class="pgrid">{cards}</div></div></section>'
+def locations_html(R):
+    if not locations: return ''
+    cells = ''
+    for l in locations:
+        cells += (f'<div class="loc reveal"><h3>{E(l["name"])}</h3><p>{E(l["address"])}</p><p><a href="tel:{E(l["phone"])}">{E(l["phoneLabel"])}</a></p><p class="hours">{E(l["hours"])}</p>'
+                  + (f'<button class="link" type="button" data-map="{E(l["mapUrl"])}">View on map</button>' if l.get('mapUrl') else '') + '</div>')
+    areas = ''.join(f'<span>{E(a)}</span>' for a in site.get('areas', []))
+    return f'<section class="sec"><div class="wrap"><h2>Where we work.</h2><p class="lead">Port Moresby based, active across Papua New Guinea.</p><div class="locs">{cells}</div><div class="areas"><p class="kicker">Areas served</p><div class="areachips">{areas}</div></div></div></section>'
 ND = '<div class="nd" aria-hidden="true"></div>'
 def card(p, i, R):
     live = p['status'] == 'current'; cl = f'<p class="cl">{E(p["client"])}</p>' if p.get('client') else ''
@@ -192,13 +247,14 @@ def home(R):
     feat = ''.join(card(p, projects.index(p), R) for p in projects if p.get('featured'))
     facts = ''.join(f'<div class="fact"><b>{E(f["b"])}</b><span>{E(f["s"])}</span></div>' for f in site['facts'])
     fig = f'<figure class="fig">{img("lae-central.jpg", "Lae Central Complex, a yellow market building with sharp pitched roof forms", R)}{img("atrium.jpg", "Glazed barrel-vault atrium in an OTI project", R, "ins")}<figcaption>Lae Central Complex, 1987. Design architect Alama Oti.</figcaption></figure>'
-    return (f'<div class="hero"><div class="wrap hero-grid"><div><p class="kicker kk"><span class="tick" aria-hidden="true"><i></i><i></i><i></i></span>Architects in {E(site["city"])}, Papua New Guinea</p><h1>{E(h["title"])}</h1><p class="sub">{E(h["sub"])}</p><div class="actions"><a class="btn" href="{MAIL}"{ENQ}>Email us about your project</a><a class="btn line" href="{R}projects.html">View projects</a></div></div>'
+    return (seo_ld(include_faq=True) + f'<div class="hero"><div class="wrap hero-grid"><div><p class="kicker kk"><span class="tick" aria-hidden="true"><i></i><i></i><i></i></span>Architects in {E(site["city"])}, Papua New Guinea</p><h1>{E(h["title"])}</h1><p class="sub">{E(h["sub"])}</p><div class="actions"><a class="btn" href="{MAIL}"{ENQ}>Email us about your project</a><a class="btn line" href="{R}projects.html">View projects</a></div></div>'
             f'<figure class="mark">{DRAW.replace("@R@", R).replace("@CITY@", E(site["city"]))}<figcaption>Workers Mutual Centre, 2001</figcaption></figure></div></div>'
             f'<div class="facts"><div class="wrap">{facts}</div></div>{marquee()}'
             f'<section class="sec"><div class="wrap split"><div><h2>Working together is how we build.</h2>{"".join(LEAD(t) for t in site["aboutShort"])}<p><a class="link" href="{R}about.html">About OTI Architects</a></p></div>{fig}</div></section>{ND}'
             f'<section id="services" class="sec tint"><div class="wrap"><h2>Our services.</h2><p class="lead">Residential, industrial, commercial and institutional projects, in one or more of the following services.</p><div class="svcs">{svcs}</div></div></section>'
             f'{gallery(R)}{places(R)}'
-            f'<section class="sec"><div class="wrap"><h2>Clients we have worked for.</h2>{clients_html(R)}</div></section>' + cta(R))
+            f'<section class="sec"><div class="wrap"><h2>Clients we have worked for.</h2>{clients_html(R)}</div></section>'
+            + faq_html(R) + locations_html(R) + cta(R, h='Have a project in mind?', t='Email us a short description of your project, its location and your timeline. We reply by phone or email.'))
 page('index.html', f'{site["short"]} | Architects in {site["city"]}, PNG', f'Nationally owned architects and project managers in {site["city"]}. Residential, commercial, industrial and institutional buildings across PNG since 1996.', home, home=True)
 def about(R):
     tl = ''.join(f'<li class="reveal"><b>{E(t["y"])}</b>{E(t["t"])}</li>' for t in site['timeline']); cr = ''.join(f'<div class="reveal"><b>{E(c["b"])}</b>{E(c["t"])}</div>' for c in site['credentials'])
@@ -237,9 +293,10 @@ def tpage(R):
 page('team.html', f'Team | {site["name"]}', f'Meet the architects of {site["name"]}, {site["city"]}.', tpage)
 def cpage(R):
     ph_ = ' / '.join(f'<a href="tel:{p["tel"]}">{p["label"]}</a>' for p in site['phones'])
-    return (PH(R, 'Contact', 'Contact us.', 'Tell us about your project, its location and your timeline. We reply by phone or email.')
+    return (seo_ld(include_faq=True) + PH(R, 'Contact', 'Contact us.', 'Tell us about your project, its location and your timeline. We reply by phone or email.')
             + f'<section class="sec"><div class="wrap"><p><a class="btn big" href="{MAIL}"{ENQ}>Start a project</a></p>'
-            + f'<ul class="cd"><li><small>Email</small><a href="{MAIL}"{ENQ}>{EM}</a> <button class="cp" type="button" data-mpchoose>Choose Gmail, Outlook or app</button></li><li><small>Phone</small>{ph_}</li><li><small>Postal</small><strong>{E(site["postal"])}</strong></li></ul></div></section>')
+            + f'<ul class="cd"><li><small>Email</small><a href="{MAIL}"{ENQ}>{EM}</a> <button class="cp" type="button" data-mpchoose>Choose Gmail, Outlook or app</button></li><li><small>Phone</small>{ph_}</li><li><small>Postal</small><strong>{E(site["postal"])}</strong></li></ul></div></section>'
+            + faq_html(R) + locations_html(R))
 page('contact.html', f'Contact | {site["name"]}', f'Contact {site["name"]} in {site["city"]} to discuss your project.', cpage)
 CDNNOTE = ' and delivered through Cloudflare, which processes visitors\u2019 IP addresses to deliver pages quickly and to block attacks' if site.get('cdn') == 'cloudflare' else ''
 def priv(R):
