@@ -132,14 +132,6 @@ def wa_link():
     from urllib.parse import quote
     return 'https://wa.me/' + n + '?text=' + quote(msg)
 WA = wa_link()
-def estimator_html(R):
-    opts = ''.join(f'<option value="{E(s["title"])}">{E(s["title"])}</option>' for s in services)
-    return (f'<section class="sec tint" id="estimator"><div class="wrap"><h2>Estimate your project cost.</h2><p class="note">A quick ballpark to help you plan. We confirm a fixed fee after a short scoping call.</p>'
-            f'<form id="estForm" class="est"><div class="g2"><div class="f"><label for="e-type">Project type</label><select id="e-type" name="type">{opts}</select></div>'
-            f'<div class="f"><label for="e-area">Approx. floor area (m²)</label><input id="e-area" name="area" type="number" min="20" max="10000" value="120"></div></div>'
-            f'<div class="f"><label for="e-finish">Finish level</label><select id="e-finish" name="finish"><option value="1">Standard</option><option value="1.35">Premium</option><option value="1.7">High-end</option></select></div>'
-            f'<button class="btn" type="button" id="e-calc">Calculate estimate</button><p id="e-out" class="estout" aria-live="polite"></p>'
-            f'<p class="alt2">Like the number? <a href="#" data-enquire>Start a project</a> and we will confirm a fixed fee.</p></form></div></section>')
 def seo_ld(include_faq=False):
     org = {"@context":"https://schema.org","@type":"ProfessionalService","name":site['name'],"image":(URL + '/assets/images/logo.png' if URL else ''),"telephone":[p['tel'] for p in site['phones']],"email":EM,"address":{"@type":"PostalAddress","streetAddress":site.get('postal',''),"addressLocality":site['city'],"addressCountry":"PG"},"areaServed":site.get('areas',[]),"url":(URL + '/' if URL else '')}
     if site.get('whatsapp'): org['contactPoint'] = {"@type":"ContactPoint","telephone":site['whatsapp'],"contactType":"customer service","availableLanguage":"en"}
@@ -150,23 +142,10 @@ def seo_ld(include_faq=False):
     svcs = {"@context":"https://schema.org","@type":"ItemList","itemListElement":[{"@type":"Service","name":s['title'],"description":s['text'],"provider":{"@type":"Organization","name":site['name']}} for s in services]}
     out += '<script type="application/ld+json">' + json.dumps(svcs).replace('<','\\u003c') + '</script>'
     return out
-def testimonials_html(R):
-    if not testimonials: return ''
-    cells = ''.join(f'<figure class="tcard reveal"><blockquote>{E(t["quote"])}</blockquote><figcaption><b>{E(t["name"])}</b><span>{E(t.get("role", ""))}</span></figcaption></figure>' for t in testimonials)
-    return f'<section class="sec tint"><div class="wrap"><h2>What clients say.</h2><p class="note">Trusted by government, schools, industry and commercial clients across Papua New Guinea.</p><div class="tgrid">{cells}</div></div></section>'
 def faq_html(R, with_schema=True):
     if not faq: return ''
     items = ''.join(f'<details class="faq"><summary>{E(f["q"])}</summary><div class="fa"><p>{E(f["a"])}</p></div></details>' for f in faq)
     return f'<section class="sec" id="faq"><div class="wrap"><h2>Frequently asked questions.</h2><p class="note">Quick answers to the questions we hear most often.</p><div class="faqs">{items}</div></div></section>'
-def packages_html(R):
-    if not packages: return ''
-    cards = ''
-    for p in packages:
-        feats = ''.join(f'<li>{E(f)}</li>' for f in p.get('features', []))
-        cls = 'pkg highlight' if p.get('highlight') else 'pkg'
-        cards += (f'<article class="{cls} reveal"><h3>{E(p["title"])}</h3><p class="price">{E(p["price"])}</p><p>{E(p["text"])}</p><ul>{feats}</ul>'
-                  f'<a class="btn" href="{MAIL}"{ENQ}>Start a project</a></article>')
-    return f'<section class="sec tint"><div class="wrap"><h2>Service packages.</h2><p class="note">Clear scope, clear price. We tailor every commission to your project.</p><div class="pgrid">{cards}</div></div></section>'
 def locations_html(R):
     if not locations: return ''
     cells = ''
