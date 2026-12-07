@@ -199,3 +199,4 @@ document.addEventListener('click',function(e){
   var mp=e.target.closest&&e.target.closest('[data-map]');
   if(mp){e.preventDefault();var m=mp.getAttribute('data-map');if(m)window.open(m,'_blank','noopener');return}
 });
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var t=e.target.closest&&e.target.closest('[data-map],[data-wa]');if(!t)return;e.preventDefault();var u=t.getAttribute('data-map')||t.getAttribute('data-wa');if(u)window.open(u,'_blank','noopener')});

@@ -74,7 +74,7 @@ def head(title, desc, R, path, home=False):
             f'<link rel="icon" href="{R}assets/images/favicon.png" type="image/png"><link rel="stylesheet" href="{R}assets/css/site.css"><script src="{R}assets/js/boot.js"></script>{ld}</head><body><a class="skip" href="#main">Skip to content</a>')
 def header(R, cur):
     nav = ''.join(f'<a href="{R}{h}"' + (' aria-current="page"' if h == cur else '') + f'>{l}</a>' for h, l in NAV)
-    return (f'<header class="top"><div class="wrap bar"><a class="brand" href="{R}index.html" aria-label="{E(site["name"])}, home">{img("logo.png", site["name"] + ", " + site["tagline"], R, lazy=False)}</a>'
+    return (            f'<header class="top"><div class="wrap bar"><a class="brand" href="{R}index.html" aria-label="{E(site["name"])}, home">{img("logo.png", site["name"] + ", " + site["tagline"], R, lazy=False)}<span class="brand-tag">Registered practice · Since 1996</span></a>'
             f'<nav id="nav" class="nav" aria-label="Main">{nav}</nav><div class="hdr-cta"><a class="hdr-tel" href="tel:+67576860928">Call 7686 0928</a><button type="button" class="btn line" data-wa="https://wa.me/67576860928?text=Hi%20OTI%20Architects%2C%20I%27d%20like%20to%20book%20a%20scoping%20call.">Book a scoping call</button><a class="btn" href="{MAIL}"{ENQ}>Start a project</a></div><button id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button></div></header><main id="main">')
 def mailpick():
     ph = ' or '.join(f'<a href="tel:{p["tel"]}">{p["label"]}</a>' for p in site['phones'])
@@ -154,6 +154,13 @@ def locations_html(R):
                   + (f'<button class="link" type="button" data-map="{E(l["mapUrl"])}">View on map</button>' if l.get('mapUrl') else '') + '</div>')
     areas = ''.join(f'<span>{E(a)}</span>' for a in site.get('areas', []))
     return f'<section class="sec"><div class="wrap"><h2>Where we work.</h2><p class="lead">Port Moresby based, active across Papua New Guinea.</p><div class="locs">{cells}</div><div class="areas"><p class="kicker">Areas served</p><div class="areachips">{areas}</div></div></div></section>'
+def pmap(R):
+    pins = [('Port Moresby', 78, 72, 'https://maps.google.com/?q=Port+Moresby+Papua+New+Guinea'), ('Lae', 62, 46, 'https://maps.google.com/?q=Lae+Papua+New+Guinea'), ('Daru', 22, 80, 'https://maps.google.com/?q=Daru+Papua+New+Guinea')]
+    dots = ''.join(f'<g class="pin" data-map="{E(u)}" role="button" tabindex="0" aria-label="Open {E(n)} on map"><circle cx="{x}%" cy="{y}%" r="7"/><circle cx="{x}%" cy="{y}%" r="12" class="ring"/><text x="{x}%" y="{y-6}%" text-anchor="middle">{E(n)}</text></g>' for n, x, y, u in pins)
+    return (f'<section class="sec tint"><div class="wrap"><h2>Our footprint.</h2><p class="lead">From Port Moresby to Lae and Daru — click a pin to open the location.</p>'
+            f'<div class="pmap"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-label="Map of Papua New Guinea with project locations">'
+            f'<path d="M12,40 Q18,30 30,28 Q45,24 60,26 Q75,28 82,34 Q88,40 86,48 Q84,56 78,62 Q70,70 58,72 Q46,74 36,70 Q24,66 16,58 Q10,50 12,40 Z" class="land"/>'
+            f'<path d="M5,50 Q8,46 12,44" class="island"/>{dots}</svg></div></div></section>')
 ND = '<div class="nd" aria-hidden="true"></div>'
 def card(p, i, R):
     live = p['status'] == 'current'; cl = f'<p class="cl">{E(p["client"])}</p>' if p.get('client') else ''
@@ -233,7 +240,7 @@ def home(R):
             f'<section id="services" class="sec tint"><div class="wrap"><h2>Our services.</h2><p class="lead">Residential, industrial, commercial and institutional projects, in one or more of the following services.</p><div class="svcs">{svcs}</div></div></section>'
             f'{gallery(R)}{places(R)}'
             f'<section class="sec"><div class="wrap"><h2>Clients we have worked for.</h2>{clients_html(R)}</div></section>'
-            + faq_html(R) + locations_html(R) + cta(R, h='Have a project in mind?', t='Email us a short description of your project, its location and your timeline. We reply by phone or email.'))
+            + faq_html(R) + locations_html(R) + pmap(R) + cta(R, h='Have a project in mind?', t='Email us a short description of your project, its location and your timeline. We reply by phone or email.'))
 page('index.html', f'{site["short"]} | Architects in {site["city"]}, PNG', f'Nationally owned architects and project managers in {site["city"]}. Residential, commercial, industrial and institutional buildings across PNG since 1996.', home, home=True)
 def about(R):
     tl = ''.join(f'<li class="reveal"><b>{E(t["y"])}</b>{E(t["t"])}</li>' for t in site['timeline']); cr = ''.join(f'<div class="reveal"><b>{E(c["b"])}</b>{E(c["t"])}</div>' for c in site['credentials'])
@@ -274,8 +281,8 @@ def cpage(R):
     ph_ = ' / '.join(f'<a href="tel:{p["tel"]}">{p["label"]}</a>' for p in site['phones'])
     return (seo_ld(include_faq=True) + PH(R, 'Contact', 'Contact us.', 'Tell us about your project, its location and your timeline. We reply by phone or email.')
             + f'<section class="sec"><div class="wrap"><p><a class="btn big" href="{MAIL}"{ENQ}>Start a project</a></p>'
-            + f'<ul class="cd"><li><small>Email</small><a href="{MAIL}"{ENQ}>{EM}</a> <button class="cp" type="button" data-mpchoose>Choose Gmail, Outlook or app</button></li><li><small>Phone</small>{ph_}</li><li><small>Postal</small><strong>{E(site["postal"])}</strong></li></ul></div></section>'
-            + faq_html(R) + locations_html(R))
+            + f'<ul class="cd"><li><small>Email</small><a href="{MAIL}"{ENQ}>{EM}</a> <button class="cp" type="button" data-mpchoose>Choose Gmail, Outlook or app</button></li><li><small>Phone</small>{ph_}</li><li><small>Postal</small><strong>{E(site["postal"])}</strong></li></ul></div></section>' + pmap(R)
+            + faq_html(R) + locations_html(R) + pmap(R))
 page('contact.html', f'Contact | {site["name"]}', f'Contact {site["name"]} in {site["city"]} to discuss your project.', cpage)
 CDNNOTE = ' and delivered through Cloudflare, which processes visitors\u2019 IP addresses to deliver pages quickly and to block attacks' if site.get('cdn') == 'cloudflare' else ''
 def priv(R):
