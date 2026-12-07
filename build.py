@@ -228,7 +228,7 @@ def home(R):
     fig = f'<figure class="fig">{img("lae-central.jpg", "Lae Central Complex, a yellow market building with sharp pitched roof forms", R)}{img("atrium.jpg", "Glazed barrel-vault atrium in an OTI project", R, "ins")}<figcaption>Lae Central Complex, 1987. Design architect Alama Oti.</figcaption></figure>'
     return (seo_ld(include_faq=True) + f'<div class="hero"><div class="wrap hero-grid"><div><p class="kicker kk"><span class="tick" aria-hidden="true"><i></i><i></i><i></i></span>Architects in {E(site["city"])}, Papua New Guinea</p><h1>{E(h["title"])}</h1><p class="sub">{E(h["sub"])}</p><div class="actions"><a class="btn" href="{MAIL}"{ENQ}>Email us about your project</a><a class="btn line" href="{R}projects.html">View projects</a></div></div>'
             f'<figure class="mark">{DRAW.replace("@R@", R).replace("@CITY@", E(site["city"]))}<figcaption>Workers Mutual Centre, 2001</figcaption></figure></div></div>'
-            f'<div class="facts"><div class="wrap">{facts}</div></div>{marquee()}'
+            f'<div class="facts"><div class="wrap">{facts}</div></div>'
             f'<section class="sec"><div class="wrap split"><div><h2>Working together is how we build.</h2>{"".join(LEAD(t) for t in site["aboutShort"])}<p><a class="link" href="{R}about.html">About OTI Architects</a></p></div>{fig}</div></section>{ND}'
             f'<section id="services" class="sec tint"><div class="wrap"><h2>Our services.</h2><p class="lead">Residential, industrial, commercial and institutional projects, in one or more of the following services.</p><div class="svcs">{svcs}</div></div></section>'
             f'{gallery(R)}{places(R)}'
