@@ -26,7 +26,7 @@ for p in projects:
     if not os.path.exists(f'{S}/assets/images/{p.get("image")}'): errors.append(f'projects.json ({p.get("slug")}): image {p.get("image")} not found in src/assets/images')
 for t in team:
     need(t, ['name','role','img','bio'], f'team.json ({t.get("name","?")})')
-    if not os.path.exists(f'{S}/assets/images/{t.get("img")}'): errors.append(f'team.json ({t.get("name")}): image {t.get("img")} not found')
+    if t.get('img') and not os.path.exists(f'{S}/assets/images/{t.get("img")}'): errors.append(f'team.json ({t.get("name")}): image {t.get("img")} not found')
 for c in clients:
     if c.get('logo') and not any(os.path.exists(f'{S}/assets/images/{pre}{c["logo"]}') for pre in ('', 'clients/')): errors.append(f'clients.json ({c.get("name")}): logo {c["logo"]} not found in src/assets/images or src/assets/images/clients')
 if errors: print('\n'.join('ERROR ' + e for e in errors)); sys.exit(1)
@@ -267,7 +267,7 @@ for i, p in enumerate(projects):
                 + (f'<section class="sec tint"><div class="wrap"><h2>Related projects.</h2><div class="grid">{"".join(card(q, projects.index(q), R) for q in rel)}</div></div></section>' if rel else '') + cta(R))
     page(f'projects/{p["slug"]}.html', f'{p["title"]} | {site["name"]}', f'{p["title"]}, {p["type"].lower()} project in {p["location"]} by {site["name"]}.', body, cur='projects.html')
 def tpage(R):
-    ppl = ''.join(f'<div class="person reveal">{img(t["img"], t["name"], R)}<h3>{E(t["name"])}</h3><p class="role">{E(t["role"])}</p><p>{E(t["bio"])}</p></div>' for t in team)
+    ppl = ''.join(f'<div class="person reveal">{img(t["img"], t["name"], R) if t.get("img") else f'<div class="avatar" aria-hidden="true">{E(t["name"][0])}</div>'}<h3>{E(t["name"])}</h3><p class="role">{E(t["role"])}</p><p>{E(t["bio"])}</p></div>' for t in team)
     return PH(R, 'Team', 'Our team.', 'Registered architects and graduates, working together on every project.') + f'<section class="sec"><div class="wrap"><h2 class="sr">Team members</h2><div class="team">{ppl}</div></div></section>' + cta(R)
 page('team.html', f'Team | {site["name"]}', f'Meet the architects of {site["name"]}, {site["city"]}.', tpage)
 def cpage(R):
