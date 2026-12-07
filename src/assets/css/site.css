@@ -29,8 +29,6 @@ h1,h2,h3,h4{font-family:var(--sans);font-weight:700;letter-spacing:-.025em;line-
 header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);transition:box-shadow .25s}
 header.top::after{content:"";display:block;height:3px;background:var(--navy)}header.top.sc{box-shadow:0 6px 22px rgba(5,10,51,.12)}
 .bar{display:flex;align-items:center;gap:var(--s3);height:4.5rem;transition:height .25s}.sc .bar{height:3.8rem}.brand img{height:2.7rem;width:auto;transition:height .25s}.sc .brand img{height:2.3rem}
-.brand-tag{display:block;font:.62rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:.15rem;opacity:.85}
-@media(max-width:960px){.brand-tag{display:none}}
 .hdr-cta{display:flex;align-items:center;gap:.6rem;margin-left:auto}.hdr-tel{font:.85rem/1 var(--sans);font-weight:600;color:var(--navy);text-decoration:none;white-space:nowrap}.hdr-tel:hover{color:var(--blue)}
 @media(max-width:960px){.hdr-cta .hdr-tel{display:none}}
 .nav{margin-left:auto;display:flex;gap:1.75rem;font-size:.95rem;font-weight:500}.nav a{text-decoration:none;padding:.5rem 0;border-bottom:2px solid transparent;color:var(--ink)}.nav a:hover,.nav a[aria-current=page]{border-color:var(--navy);font-weight:650}
@@ -393,7 +391,7 @@ html.sk .hero .kk,html.rmx .hero .kk{opacity:1;animation:none}
 
 /* footer: OTI wordmark as a watermark behind the footer content */
 .bw.wm{position:absolute;inset:0 0 0 0;display:grid;place-items:center;pointer-events:none;z-index:0;overflow:hidden;line-height:0}
-.bw.wm .bigword{font:400 clamp(7rem,27vw,20rem)/.72 var(--serif);letter-spacing:-.045em;text-align:center;color:transparent;-webkit-text-stroke:1px rgba(169,198,255,.18);user-select:none;white-space:nowrap;transform:translateY(.06em);opacity:.9}
+.bw.wm .bigword{font:400 clamp(5rem,18vw,12rem)/.72 var(--serif);letter-spacing:-.045em;text-align:center;color:transparent;-webkit-text-stroke:1px rgba(169,198,255,.14);user-select:none;white-space:nowrap;transform:translateY(.06em);opacity:.7}
 footer{position:relative}
 footer .wrap.fg,footer .wrap.fl{position:relative;z-index:1}
 footer .tapa{margin-top:var(--s4);opacity:.22}

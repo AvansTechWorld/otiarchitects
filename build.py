@@ -74,7 +74,7 @@ def head(title, desc, R, path, home=False):
             f'<link rel="icon" href="{R}assets/images/favicon.png" type="image/png"><link rel="stylesheet" href="{R}assets/css/site.css"><script src="{R}assets/js/boot.js"></script>{ld}</head><body><a class="skip" href="#main">Skip to content</a>')
 def header(R, cur):
     nav = ''.join(f'<a href="{R}{h}"' + (' aria-current="page"' if h == cur else '') + f'>{l}</a>' for h, l in NAV)
-    return (            f'<header class="top"><div class="wrap bar"><a class="brand" href="{R}index.html" aria-label="{E(site["name"])}, home">{img("logo.png", site["name"] + ", " + site["tagline"], R, lazy=False)}<span class="brand-tag">Registered practice · Since 1996</span></a>'
+    return (            f'<header class="top"><div class="wrap bar"><a class="brand" href="{R}index.html" aria-label="{E(site["name"])}, home">{img("logo.png", site["name"] + ", " + site["tagline"], R, lazy=False)}</a>'
             f'<nav id="nav" class="nav" aria-label="Main">{nav}</nav><div class="hdr-cta"><a class="hdr-tel" href="tel:+67576860928">Call 7686 0928</a><button type="button" class="btn line" data-wa="https://wa.me/67576860928?text=Hi%20OTI%20Architects%2C%20I%27d%20like%20to%20book%20a%20scoping%20call.">Book a scoping call</button><a class="btn" href="{MAIL}"{ENQ}>Start a project</a></div><button id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button></div></header><main id="main">')
 def mailpick():
     ph = ' or '.join(f'<a href="tel:{p["tel"]}">{p["label"]}</a>' for p in site['phones'])
