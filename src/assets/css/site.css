@@ -388,10 +388,10 @@ html.sk .hero .kk,html.rmx .hero .kk{opacity:1;animation:none}
 
 /* clients: logos drop in by file name, greyscale until hovered, name always shown below */
 .clients{list-style:none;margin:var(--s4) 0 0;padding:0;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}
-.client{grid-template-rows:4.5rem auto;justify-items:center;align-items:center;gap:.9rem;min-height:0;padding:1.7rem 1rem 1.4rem;font-weight:inherit}
+.client{grid-template-rows:5rem auto;justify-items:center;align-items:center;gap:1.1rem;min-height:0;padding:2rem 1.2rem 1.6rem;font-weight:inherit}
 .client .lg{display:grid;place-items:center;width:100%;height:4.5rem}
-.client .lg img{max-width:min(100%,10.5rem);max-height:100%;width:auto;height:auto;object-fit:contain;filter:grayscale(1);opacity:.78;transition:filter .5s,opacity .5s}
-.client:hover .lg img,.client:focus-within .lg img{filter:none;opacity:1}
+.client .lg img{max-width:min(100%,10.5rem);max-height:100%;width:auto;height:auto;object-fit:contain;opacity:1;transition:transform .5s var(--ease),opacity .5s}
+.client:hover .lg img,.client:focus-within .lg img{transform:scale(1.04);opacity:1}
 .client .lg.mono{width:4.2rem;height:4.2rem;border:1.5px solid var(--navy);border-radius:50%;font:400 1.45rem/1 var(--serif);letter-spacing:.02em;color:var(--navy);position:relative}
 .client .lg.mono::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--line)}
 .client .nm{font:600 .86rem/1.3 var(--sans);letter-spacing:.015em;color:var(--navy)}
