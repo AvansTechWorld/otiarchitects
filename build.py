@@ -213,7 +213,11 @@ def clients_html(R):
     cells = []
     for c in clients:
         lg = client_logo(c); nm = E(c['name'])
-        art = f'<span class="lg">{img(lg, "", R)}</span>' if lg else f'<span class="lg mono" aria-hidden="true">{E("".join(w[0] for w in c["name"].split()[:2]).upper())}</span>'
+        if lg:
+            art = f'<span class="lg">{img(lg, "", R)}</span>'
+        else:
+            ini = (c.get('initials') or '').strip() or ''.join(w[0] for w in c['name'].split()[:2])
+            art = f'<span class="lg mono" aria-hidden="true">{E(ini.upper())}</span>'
         cells.append(f'<li class="client">{art}<span class="nm">{nm}</span></li>')
     return '<ul class="clients">' + ''.join(cells) + '</ul>'
 def marquee():
