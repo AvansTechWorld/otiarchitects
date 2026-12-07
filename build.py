@@ -155,12 +155,21 @@ def locations_html(R):
     areas = ''.join(f'<span>{E(a)}</span>' for a in site.get('areas', []))
     return f'<section class="sec"><div class="wrap"><h2>Where we work.</h2><p class="lead">Port Moresby based, active across Papua New Guinea.</p><div class="locs">{cells}</div><div class="areas"><p class="kicker">Areas served</p><div class="areachips">{areas}</div></div></div></section>'
 def pmap(R):
-    pins = [('Port Moresby', 78, 72, 'https://maps.google.com/?q=Port+Moresby+Papua+New+Guinea'), ('Lae', 62, 46, 'https://maps.google.com/?q=Lae+Papua+New+Guinea'), ('Daru', 22, 80, 'https://maps.google.com/?q=Daru+Papua+New+Guinea')]
-    dots = ''.join(f'<g class="pin" data-map="{E(u)}" role="button" tabindex="0" aria-label="Open {E(n)} on map"><circle cx="{x}%" cy="{y}%" r="7"/><circle cx="{x}%" cy="{y}%" r="12" class="ring"/><text x="{x}%" y="{y-6}%" text-anchor="middle">{E(n)}</text></g>' for n, x, y, u in pins)
-    return (f'<section class="sec tint"><div class="wrap"><h2>Our footprint.</h2><p class="lead">From Port Moresby to Lae and Daru — click a pin to open the location.</p>'
+    def cnt(keys):
+        return sum(1 for p in projects if any(k in p['location'].lower() for k in keys))
+    pins = [
+        ('Port Moresby', 78, 70, 'https://maps.google.com/?q=Port+Moresby+Papua+New+Guinea', cnt(['port moresby', 'boroko', 'waigani', 'gerehu', 'gordons', 'korobosea', 'paga', 'mile', 'ncd'])),
+        ('Lae', 62, 44, 'https://maps.google.com/?q=Lae+Papua+New+Guinea', cnt(['lae'])),
+        ('Daru', 22, 78, 'https://maps.google.com/?q=Daru+Papua+New+Guinea', cnt(['daru', 'western province'])),
+    ]
+    dots = ''.join(f'<g class="pin" data-map="{E(u)}" role="button" tabindex="0" aria-label="Open {E(n)} on map, {c} projects"><circle cx="{x}%" cy="{y}%" r="6"/><circle cx="{x}%" cy="{y}%" r="11" class="ring"/><text x="{x}%" y="{y-5}%" text-anchor="middle">{E(n)}</text><text x="{x}%" y="{y+1.5}%" text-anchor="middle" class="cnt">{c}</text></g>' for n, x, y, u, c in pins)
+    legend = ''.join(f'<li><button type="button" class="link" data-map="{E(u)}">{E(n)}</button><span>{c} project{"s" if c != 1 else ""}</span></li>' for n, x, y, u, c in pins)
+    return (f'<section class="sec tint"><div class="wrap"><h2>Our footprint.</h2><p class="lead">Port Moresby based, active across Papua New Guinea. Click a pin or a name to open the location.</p>'
             f'<div class="pmap"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-label="Map of Papua New Guinea with project locations">'
-            f'<path d="M12,40 Q18,30 30,28 Q45,24 60,26 Q75,28 82,34 Q88,40 86,48 Q84,56 78,62 Q70,70 58,72 Q46,74 36,70 Q24,66 16,58 Q10,50 12,40 Z" class="land"/>'
-            f'<path d="M5,50 Q8,46 12,44" class="island"/>{dots}</svg></div></div></section>')
+            f'<path d="M10,38 Q16,28 28,26 Q44,22 60,24 Q76,26 84,32 Q90,38 88,46 Q86,54 80,60 Q72,68 60,70 Q48,72 38,68 Q26,64 18,56 Q10,48 10,38 Z" class="land"/>'
+            f'<path d="M4,48 Q7,44 11,42" class="island"/>'
+            f'<path d="M88,46 Q92,44 94,48" class="island"/>{dots}</svg>'
+            f'<ul class="pmap-legend">{legend}</ul></div></div></section>')
 ND = '<div class="nd" aria-hidden="true"></div>'
 def card(p, i, R):
     live = p['status'] == 'current'; cl = f'<p class="cl">{E(p["client"])}</p>' if p.get('client') else ''
