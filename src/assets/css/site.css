@@ -392,7 +392,7 @@ html.sk .hero .kk,html.rmx .hero .kk{opacity:1;animation:none}
 .client .nm{font:600 .86rem/1.3 var(--sans);letter-spacing:.015em;color:var(--navy)}
 
 /* footer: OTI wordmark as a watermark behind the footer content */
-.bw.wm{position:absolute;inset:auto 0 0 0;pointer-events:none;z-index:0;overflow:hidden;line-height:0}
+.bw.wm{position:absolute;inset:0 0 0 0;display:grid;place-items:center;pointer-events:none;z-index:0;overflow:hidden;line-height:0}
 .bw.wm .bigword{font:400 clamp(7rem,27vw,20rem)/.72 var(--serif);letter-spacing:-.045em;text-align:center;color:transparent;-webkit-text-stroke:1px rgba(169,198,255,.18);user-select:none;white-space:nowrap;transform:translateY(.06em);opacity:.9}
 footer{position:relative}
 footer .wrap.fg,footer .wrap.fl{position:relative;z-index:1}
