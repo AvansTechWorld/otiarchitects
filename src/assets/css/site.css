@@ -416,6 +416,18 @@ html:not(.rmx) .nextp:hover img{scale:1.05}html:not(.rmx) .nextp:hover .arr{tran
 @media(max-width:640px){.bigword{font-size:clamp(6rem,34vw,9rem)}.client{padding:1.3rem .8rem 1.1rem}.nextp b{font-size:var(--fs2)}}
 @media print{.marq,.tapa,.bw,.cur{display:none!important}}
 
+/* ================= v6 eye-catching touches: spotlight, magnetic buttons, counters ================= */
+/* hero cursor spotlight */
+.hero-spot{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .35s var(--ease);background:radial-gradient(420px circle at var(--spot-x,50%) var(--spot-y,50%),rgba(4,89,241,.18),rgba(169,198,255,.06) 38%,transparent 72%);mix-blend-mode:multiply}
+.hero:hover .hero-spot{opacity:1}
+@media (prefers-reduced-motion:reduce){.hero-spot{display:none!important}}
+html.rmx .hero-spot{display:none!important}
+/* magnetic primary buttons */
+.btn{--mag-x:0px;--mag-y:0px;transform:translate(var(--mag-x),var(--mag-y));transition:background .25s,color .25s,border-color .25s,box-shadow .35s var(--ease),translate .35s var(--ease),transform .28s var(--ease)}
+html.rmx .btn,html.rmx .btn:hover{transform:none!important}
+/* stat counters */
+.fact b{font-variant-numeric:tabular-nums}
+
 /* ================= conversion layer: faq, locations, whatsapp ================= */
 .faqs{display:grid;gap:.8rem;margin-top:var(--s3);max-width:46rem}
 .faq{border:1.5px solid var(--line);background:#fff}.faq summary{cursor:pointer;padding:1rem 1.2rem;font-weight:600;color:var(--navy);list-style:none;display:flex;justify-content:space-between;align-items:center}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";font-size:1.4rem;color:var(--blue)}.faq[open] summary::after{content:"–"}.faq .fa{padding:0 1.2rem 1.2rem;color:var(--mute)}
