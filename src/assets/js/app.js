@@ -146,7 +146,7 @@ if(!rm&&W.matchMedia('(pointer:fine)').matches){
  W.addEventListener('blur',function(){cu.classList.remove('on')})}
 /* pointer: hero follows the mouse; gallery drags */
 if(!rm&&W.matchMedia('(pointer:fine)').matches){
- if(hero)hero.addEventListener('pointermove',function(e){hero.style.setProperty('--mx',(e.clientX/W.innerWidth*2-1).toFixed(3));hero.style.setProperty('--my',(e.clientY/W.innerHeight*2-1).toFixed(3))});
+ /* hero mouse-parallax disabled: updating --mx/--my on every pointermove caused paint jank on the mark */
  if(gal){var dn=false,sx=0,sl=0,mv=0;
   gal.addEventListener('pointerdown',function(e){if(e.button)return;dn=true;mv=0;sx=e.clientX;sl=gal.scrollLeft});
   W.addEventListener('pointermove',function(e){if(!dn)return;var dx=e.clientX-sx;mv=Math.max(mv,Math.abs(dx));if(mv>6)gal.classList.add('drag');gal.scrollLeft=sl-dx});
@@ -212,10 +212,12 @@ if(!rm&&fine){
  var hero=$('.hero');
  if(hero){
   var spot=d.createElement('div');spot.className='hero-spot';spot.setAttribute('aria-hidden','true');hero.appendChild(spot);
-  var tx=50,ty=50,sx=50,sy=50,run=false;
+  var tx=50,ty=50,sx=50,sy=50,run=false,rc=hero.getBoundingClientRect();
+  function refresh(){rc=hero.getBoundingClientRect()} 
+  W.addEventListener('resize',refresh,{passive:true});
   function loop(){sx+=(tx-sx)*.12;sy+=(ty-sy)*.12;hero.style.setProperty('--spot-x',sx.toFixed(1)+'%');hero.style.setProperty('--spot-y',sy.toFixed(1)+'%');
    if(Math.abs(tx-sx)>.15||Math.abs(ty-sy)>.15)requestAnimationFrame(loop);else run=false}
-  hero.addEventListener('pointermove',function(e){var rc=hero.getBoundingClientRect();tx=((e.clientX-rc.left)/rc.width*100);ty=((e.clientY-rc.top)/rc.height*100);if(!run){run=true;requestAnimationFrame(loop)}},{passive:true});
+  hero.addEventListener('pointermove',function(e){tx=((e.clientX-rc.left)/rc.width*100);ty=((e.clientY-rc.top)/rc.height*100);if(!run){run=true;requestAnimationFrame(loop)}},{passive:true});
   hero.addEventListener('pointerleave',function(){tx=50;ty=50;if(!run){run=true;requestAnimationFrame(loop)}});
  }
 }
@@ -223,7 +225,11 @@ if(!rm&&fine){
 /* magnetic primary buttons */
 if(!rm&&fine){
  $$('a.btn:not(.out),button.btn:not(.out)').forEach(function(btn){
-  btn.addEventListener('pointermove',function(e){var rc=btn.getBoundingClientRect();var x=e.clientX-(rc.left+rc.width/2);var y=e.clientY-(rc.top+rc.height/2);var dist=Math.hypot(x,y);var radius=Math.max(rc.width,rc.height)*1.15;
+  var rc=btn.getBoundingClientRect();
+  function refresh(){rc=btn.getBoundingClientRect()} 
+  W.addEventListener('resize',refresh,{passive:true});
+  btn.addEventListener('pointerenter',refresh,{passive:true});
+  btn.addEventListener('pointermove',function(e){var x=e.clientX-(rc.left+rc.width/2);var y=e.clientY-(rc.top+rc.height/2);var dist=Math.hypot(x,y);var radius=Math.max(rc.width,rc.height)*1.15;
    if(dist<radius){var f=1-dist/radius;btn.style.setProperty('--mag-x',(x*0.26*f).toFixed(1)+'px');btn.style.setProperty('--mag-y',(y*0.26*f).toFixed(1)+'px')}
   },{passive:true});
   btn.addEventListener('pointerleave',function(){btn.style.setProperty('--mag-x','0px');btn.style.setProperty('--mag-y','0px')});

@@ -440,45 +440,20 @@ html.rmx .btn,html.rmx .btn:hover{transform:none!important}
 .wa-fab:hover{filter:brightness(1.05)}
 @media(max-width:640px){.wa-fab{right:.9rem;bottom:calc(.9rem + var(--dock,0px))}}
 
-/* ================= hero mark: dynamic feel (smooth, single signature motion) =================
-   One slow ambient drift instead of many desynchronised micro-animations.
-   Everything below animates transform or opacity only; no filters, no stroke-colour changes. */
-.hero::after{display:block;content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(62% 52% at 70% 36%,rgba(4,89,241,.16),transparent 60%),radial-gradient(46% 46% at 28% 72%,rgba(169,198,255,.12),transparent 60%);animation:heroGlow 20s ease-in-out infinite alternate;will-change:transform}
-@keyframes heroGlow{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-3%,2%,0) scale(1.06)}}
-.mark .tri-fill{animation:triBreath 7s ease-in-out infinite alternate}
-@keyframes triBreath{0%{opacity:.72}100%{opacity:.96}}
-/* horizontal drafting lines: a single gentle opacity wave, no transform */
-.mark .tri-lines path{stroke:#fff;stroke-width:1;opacity:.18;animation:lineFade 6s ease-in-out infinite alternate}
-.mark .tri-lines path:nth-child(2){animation-delay:.8s;opacity:.14}
-.mark .tri-lines path:nth-child(3){animation-delay:1.6s;opacity:.2}
-.mark .tri-lines path:nth-child(4){animation-delay:2.4s;opacity:.12}
-.mark .tri-lines path:nth-child(5){animation-delay:3.2s;opacity:.16}
-@keyframes lineFade{0%{opacity:.12}100%{opacity:.3}}
-/* dots: slow, synchronised vertical drift (transform only) */
-.mark .tri-dots circle{transform-box:fill-box;transform-origin:center;animation:dotDrift 7s ease-in-out infinite}
-.mark .tri-dots circle:nth-child(1){animation-delay:0s}
-.mark .tri-dots circle:nth-child(2){animation-delay:.9s}
-.mark .tri-dots circle:nth-child(3){animation-delay:1.8s}
-.mark .tri-dots circle:nth-child(4){animation-delay:.4s}
-.mark .tri-dots circle:nth-child(5){animation-delay:1.3s}
-.mark .tri-dots circle:nth-child(6){animation-delay:2.2s}
-.mark .tri-dots circle:nth-child(7){animation-delay:2.7s}
-.mark .tri-dots circle:nth-child(8){animation-delay:1.6s}
-@keyframes dotDrift{0%,100%{transform:translate3d(0,0,0);opacity:.6}50%{transform:translate3d(0,-5px,0);opacity:1}}
-/* light band: slower pass, transform only */
-.mark .tri-sweep{transform-box:fill-box;animation:sweep 10s linear infinite;will-change:transform}
-@keyframes sweep{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(1280px,0,0)}}
-/* ring: subtle scale, no filter */
-.mark .disc{transform-box:fill-box;transform-origin:center;opacity:0;animation:fade .6s calc(1.2s + var(--o,.35s)) forwards,discBreath 5s calc(1.8s + var(--o,.35s)) ease-in-out infinite}
-@keyframes discBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
-/* core: keep the draw-in pop, then a gentle scale pulse (transform only) */
-.mark .core{animation:pop .8s calc(1.6s + var(--o, .35s)) cubic-bezier(.2,1.3,.4,1) forwards, corePulse 5s 2.6s ease-in-out infinite}
-@keyframes corePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
-/* base lines: draw-in then a soft opacity glow */
-.mark .a3,.mark .a5{animation:draw 1.25s var(--ease) calc(var(--t,0s) + var(--o,.35s)) forwards, lineGlow 6s 2.2s ease-in-out infinite}
-@keyframes lineGlow{0%,100%{opacity:.88}50%{opacity:1}}
-/* grid: slow opacity pulse */
-.mark .gx{animation:gridPulse 8s ease-in-out infinite}
-@keyframes gridPulse{0%,100%{opacity:.22}50%{opacity:.42}}
-@media(prefers-reduced-motion:reduce){.hero::after,.mark .tri-fill,.mark .tri-lines path,.mark .tri-dots circle,.mark .tri-sweep,.mark .disc,.mark .core,.mark .a3,.mark .a5,.mark .gx{animation:none!important}}
-html.rmx .hero::after,html.rmx .mark .tri-fill,html.rmx .tri-lines path,html.rmx .tri-dots circle,html.rmx .tri-sweep,html.rmx .disc,html.rmx .core,html.rmx .a3,html.rmx .a5,html.rmx .gx{animation:none!important}
+/* ================= hero mark: dynamic feel (static, no continuous motion) =================
+   One-time draw-in only; no infinite ambient animations (they caused repaint jank). */
+.hero::after{display:block;content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(62% 52% at 70% 36%,rgba(4,89,241,.16),transparent 60%),radial-gradient(46% 46% at 28% 72%,rgba(169,198,255,.12),transparent 60%)}
+.mark .tri-fill{opacity:.85}
+.mark .tri-lines path{stroke:#fff;stroke-width:1;opacity:.18}
+.mark .tri-lines path:nth-child(2){opacity:.14}
+.mark .tri-lines path:nth-child(3){opacity:.2}
+.mark .tri-lines path:nth-child(4){opacity:.12}
+.mark .tri-lines path:nth-child(5){opacity:.16}
+.mark .tri-dots circle{opacity:.7}
+.mark .tri-sweep{display:none}
+.mark .disc{transform-box:fill-box;transform-origin:center;opacity:0;animation:fade .6s calc(1.2s + var(--o,.35s)) forwards}
+.mark .core{animation:pop .8s calc(1.6s + var(--o, .35s)) cubic-bezier(.2,1.3,.4,1) forwards}
+.mark .a3,.mark .a5{animation:draw 1.25s var(--ease) calc(var(--t,0s) + var(--o,.35s)) forwards}
+.mark .gx{opacity:.3}
+@media(prefers-reduced-motion:reduce){.mark .disc,.mark .core,.mark .a3,.mark .a5{animation:none!important;opacity:1}}
+html.rmx .mark .disc,html.rmx .mark .core,html.rmx .mark .a3,html.rmx .mark .a5{animation:none!important;opacity:1}
