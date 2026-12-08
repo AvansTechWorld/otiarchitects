@@ -457,7 +457,7 @@ html:not(.rmx) .nextp:hover img{scale:1.05}html:not(.rmx) .nextp:hover .arr{tran
 .mark .tri-sweep{transform-box:fill-box;animation:sweep 10s linear infinite;will-change:transform}
 @keyframes sweep{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(1280px,0,0)}}
 /* ring: subtle scale, no filter */
-.mark .disc{transform-box:fill-box;transform-origin:center;animation:discBreath 5s ease-in-out infinite}
+.mark .disc{transform-box:fill-box;transform-origin:center;opacity:0;animation:fade .6s calc(1.2s + var(--o,.35s)) forwards,discBreath 5s calc(1.8s + var(--o,.35s)) ease-in-out infinite}
 @keyframes discBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
 /* core: keep the draw-in pop, then a gentle scale pulse (transform only) */
 .mark .core{animation:pop .8s calc(1.6s + var(--o, .35s)) cubic-bezier(.2,1.3,.4,1) forwards, corePulse 5s 2.6s ease-in-out infinite}
