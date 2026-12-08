@@ -240,7 +240,7 @@ def home(R):
             f'<section class="sec"><div class="wrap split"><div><h2>Working together is how we build.</h2>{"".join(LEAD(t) for t in site["aboutShort"])}<p><a class="link" href="{R}about.html">About OTI Architects</a></p></div>{fig}</div></section>{ND}'
             f'<section id="services" class="sec tint"><div class="wrap"><h2>Our services.</h2><p class="lead">Residential, industrial, commercial and institutional projects, in one or more of the following services.</p><div class="svcs">{svcs}</div></div></section>'
             f'{gallery(R)}{places(R)}'
-            f'<section class="sec"><div class="wrap"><h2>Clients we have worked for.</h2>{clients_html(R)}</div></section>'
+            f'<section class="sec"><div class="wrap"><p class="kicker">Clients</p><h2>Clients we have worked for.</h2><p class="note">From home owners to government and industry, across Papua New Guinea.</p>{clients_html(R)}</div></section>'
             + faq_html(R) + locations_html(R) + cta(R, h='Have a project in mind?', t='Email us a short description of your project, its location and your timeline. We reply by phone or email.'))
 page('index.html', f'{site["short"]} | Architects in {site["city"]}, PNG', f'Nationally owned architects and project managers in {site["city"]}. Residential, commercial, industrial and institutional buildings across PNG since 1996.', home, home=True)
 def about(R):
