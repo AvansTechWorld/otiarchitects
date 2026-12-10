@@ -448,11 +448,6 @@ html.rmx .btn,html.rmx .btn:hover{transform:none!important}
 .mark .swr{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:fillWipe 3.4s var(--ease) calc(1.2s + var(--o,.35s)) forwards}
 .mark .tri-hatch{opacity:0;animation:fade 1.4s calc(4.2s + var(--o,.35s)) forwards}
 .mark .tri-cross{opacity:0;animation:fade 1.6s calc(4.8s + var(--o,.35s)) forwards}
-.mark .tri-lines path{stroke:#fff;stroke-width:1;opacity:.3}
-.mark .tri-lines path:nth-child(2){opacity:.24}
-.mark .tri-lines path:nth-child(3){opacity:.34}
-.mark .tri-lines path:nth-child(4){opacity:.2}
-.mark .tri-lines path:nth-child(5){opacity:.28}
 .mark .tri-dots circle{opacity:.85;fill:#fff}
 .mark .sh{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.7}
 .mark .rul{stroke:rgba(10,21,96,.6);stroke-width:1.2}

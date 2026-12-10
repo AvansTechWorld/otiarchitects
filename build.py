@@ -188,7 +188,6 @@ DRAW = ('<svg viewBox="0 0 640 560" role="img" aria-labelledby="mkt"><title id="
  '<defs><linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="50%" stop-color="#fff" stop-opacity=".35"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
  '<g clip-path="url(#tc)"><rect class="tri-fill" x="0" y="0" width="640" height="340" fill="#0459F1"/><rect class="tri-hatch" x="0" y="0" width="640" height="340" fill="url(#hatch)"/><rect class="tri-cross" x="0" y="0" width="640" height="340" fill="url(#cross)"/>'
  + SHADE +
- '<g class="tri-lines"><path d="M0 90H640"/><path d="M0 150H640"/><path d="M0 210H640"/><path d="M0 270H640"/><path d="M0 330H640"/></g>'
  '<g class="tri-dots"><circle cx="150" cy="130" r="2.6"/><circle cx="230" cy="190" r="2"/><circle cx="310" cy="110" r="3"/><circle cx="395" cy="200" r="2.2"/><circle cx="470" cy="145" r="2.6"/><circle cx="540" cy="230" r="2"/><circle cx="190" cy="280" r="1.9"/><circle cx="420" cy="290" r="1.9"/></g>'
  '<rect class="tri-sweep" x="-640" y="0" width="640" height="340" fill="url(#sweepGrad)"/></g>'
  '<g filter="url(#sk)"><path class="dr a3" pathLength="1" d="M262 330H96L320 84 544 330H378"/><path class="dr a4" pathLength="1" d="M20 372H268M372 372H620"/></g><g filter="url(#sk)">' + RULER + '</g>'
