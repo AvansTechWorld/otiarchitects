@@ -170,15 +170,15 @@ def _ruler_marks():
         p.append(f'M95 {y}H{95-h}'); y+=16; j+=1
     return ''.join(p)
 def _shade_strokes():
-    p=[]; x=60; i=1
-    while x<=600 and i<=10:
-        p.append(f'<path class="dr sh s{i}" pathLength="1" d="M{x} 340L{x+210} 44"/>')
-        x+=58; i+=1
+    p=[]; x=-80
+    while x<=680:
+        p.append(f'<path class="sh" d="M{x} 340L{x+240} 40"/>')
+        x+=14
     return ''.join(p)
 RULER = '<path class="dr rul" pathLength="1" d="' + _ruler_marks() + '"/>'
-SHADE = '<g class="shade" clip-path="url(#tc)">' + _shade_strokes() + '</g>'
+SHADE = '<g class="shade" clip-path="url(#tc)"><g clip-path="url(#sw)">' + _shade_strokes() + '</g></g>'
 DRAW = ('<svg viewBox="0 0 640 560" role="img" aria-labelledby="mkt"><title id="mkt">Drawing of the OTI Architects mark: a roof triangle over a ring on a base line, set out on a structural grid</title>'
- '<defs><clipPath id="tc"><polygon points="320,84 96,330 544,330"/></clipPath>'
+ '<defs><clipPath id="tc"><polygon points="320,84 96,330 544,330"/></clipPath><clipPath id="sw"><rect class="swr" x="0" y="0" width="640" height="560"/></clipPath>'
  '<filter id="sk" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.8" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>'
  '<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0,0 L0,8" stroke="rgba(255,255,255,.32)" stroke-width=".7"/></pattern>'
  '<pattern id="cross" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0,0 L10,10 M10,0 L0,10" stroke="rgba(255,255,255,.16)" stroke-width=".5"/></pattern>'
