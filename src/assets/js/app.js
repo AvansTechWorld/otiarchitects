@@ -17,7 +17,7 @@ function count(){var s=$('#count');if(!s)return;var g=$('#vGrid'),n=0;$$('.card'
 chips.forEach(function(c){c.addEventListener('click',function(){
  chips.forEach(function(x){var on=x===c;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
  var k=c.getAttribute('data-f');
- items.forEach(function(d){d.hidden=!(k==='all'||d.getAttribute('data-c').split(' ').indexOf(k)>-1)});count()})});
+ items.forEach(function(d){d.hidden=!(k==='all'||(d.getAttribute('data-t')||'').split(' ').indexOf(k)>-1)});count()})});
 var vts=$$('.vt .chip');
 vts.forEach(function(c){c.addEventListener('click',function(){
  vts.forEach(function(x){var on=x===c;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
@@ -199,7 +199,9 @@ if(gr)$$('.chip[data-f]').forEach(function(c){c.addEventListener('click',functio
 /* ---------- external link openers (kept out of HTML for the security policy) ---------- */
 document.addEventListener('click',function(e){
   var wa=e.target.closest&&e.target.closest('[data-wa]');
-  if(wa){e.preventDefault();var u=wa.getAttribute('data-wa');if(u)window.open(u,'_blank','noopener');return}
+  if(wa){var h=wa.getAttribute('href')||'';
+   if(h.indexOf('https://wa.me/')===0)return; /* a real link needs no script */
+   e.preventDefault();var u=wa.getAttribute('data-wa');if(u)window.open(u,'_blank','noopener');return}
   var mp=e.target.closest&&e.target.closest('[data-map]');
   if(mp){e.preventDefault();var m=mp.getAttribute('data-map');if(m)window.open(m,'_blank','noopener');return}
 });
@@ -332,5 +334,171 @@ if(grid){
  [place,status,year,sort].forEach(function(s){if(s)s.addEventListener('change',function(){apply(1)})});
  if(reset)reset.addEventListener('click',function(){chipRow.forEach(function(c){var on=c.getAttribute('data-f')==='all';c.classList.toggle('on',on);c.setAttribute('aria-pressed',String(on))});[place,status,year].forEach(function(s){if(s)s.value=''});if(sort)sort.value='new';apply(1)});
  read();apply(0);
+}
+})();
+
+/* ================= v8: themes, low bandwidth, enquiry forms, brief builder, pins ================= */
+(function(){
+var d=document,r=d.documentElement,W=window,$=function(s,x){return (x||d).querySelector(s)},$$=function(s,x){return [].slice.call((x||d).querySelectorAll(s))};
+var q=encodeURIComponent;
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);return v}catch(e){return null}}
+function copy(t,ok,bad){var fb=function(){var a=d.createElement('textarea');a.value=t;a.className='sr';d.body.appendChild(a);a.select();var x=false;try{x=d.execCommand('copy')}catch(e){}a.remove();x?ok():bad()};
+ if(navigator.clipboard&&W.isSecureContext){navigator.clipboard.writeText(t).then(ok,fb)}else fb()}
+
+/* ---- theme: system by default, manual choice remembered ---- */
+var mq=W.matchMedia?matchMedia('(prefers-color-scheme:dark)'):null,tb=$('#themeBtn');
+function isDark(){var t=r.getAttribute('data-theme');return t?t==='dark':!!(mq&&mq.matches)}
+function paintTheme(){if(!tb)return;var dk=isDark();tb.setAttribute('aria-pressed',String(dk));tb.textContent=dk?'Light theme':'Dark theme'}
+var savedTheme=store('oti-theme');
+if(savedTheme==='dark'||savedTheme==='light')r.setAttribute('data-theme',savedTheme);
+else if(mq)r.setAttribute('data-theme',mq.matches?'dark':'light');
+paintTheme();
+if(mq&&mq.addEventListener)mq.addEventListener('change',function(){if(!store('oti-theme')){r.setAttribute('data-theme',mq.matches?'dark':'light');paintTheme()}});
+if(mq&&mq.addEventListener)mq.addEventListener('change',paintTheme);
+if(tb)tb.addEventListener('click',function(){var next=isDark()?'light':'dark';r.setAttribute('data-theme',next);store('oti-theme',next);paintTheme()});
+
+/* ---- low bandwidth: smaller images, no drawing animation; remembered ---- */
+var lbBtn=$('#lbBtn'),lbOn=store('oti-lb')==='1';
+function applyLB(on){
+ r.classList.toggle('lb',on);
+ if(lbBtn)lbBtn.setAttribute('aria-pressed',String(on));
+ $$('img[data-small]').forEach(function(i){
+  if(on){if(!i.getAttribute('data-fullsrc')){i.setAttribute('data-fullsrc',i.getAttribute('src'));i.setAttribute('data-fullset',i.getAttribute('srcset')||'')}
+   i.removeAttribute('srcset');i.setAttribute('src',i.getAttribute('data-small'))}
+  else if(i.getAttribute('data-fullsrc')){var fs=i.getAttribute('data-fullset');if(fs)i.setAttribute('srcset',fs);i.setAttribute('src',i.getAttribute('data-fullsrc'));i.removeAttribute('data-fullsrc');i.removeAttribute('data-fullset')}
+ });
+}
+applyLB(lbOn);
+if(lbBtn)lbBtn.addEventListener('click',function(){lbOn=!lbOn;store('oti-lb',lbOn?'1':'0');applyLB(lbOn)});
+
+/* ---- years in practice, computed from the founding date (static text is the fallback) ---- */
+$$('[data-since]').forEach(function(b){var y=parseInt(b.getAttribute('data-since'),10),n=new Date().getFullYear()-y;if(y&&n>0)b.textContent=n+' years'});
+
+/* ---- hotspot pins: notes from the project data file only ---- */
+var pn=$('.pin-note');
+$$('.pins .pin').forEach(function(g){
+ var show=function(){if(pn)pn.textContent=g.getAttribute('data-note')||''};
+ g.addEventListener('click',show);g.addEventListener('focus',show);
+ g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}});
+});
+
+/* ---- dialogs: focus trap, Esc, scroll lock, return focus ---- */
+var lastFocus=null;
+function focusables(dl){return $$('a[href],button:not([disabled]),input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])',dl).filter(function(el){return el.offsetParent!==null||el===d.activeElement})}
+function openModal(dl,first){
+ if(!dl)return;lastFocus=d.activeElement;
+ if(typeof dl.showModal==='function'){if(!dl.open)dl.showModal()}else dl.setAttribute('open','');
+ r.classList.add('lock');
+ setTimeout(function(){var f=first||focusables(dl)[0];if(f)f.focus()},40);
+}
+function closeModal(dl){if(!dl)return;if(typeof dl.close==='function'){if(dl.open)dl.close()}else dl.removeAttribute('open');r.classList.remove('lock');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+$$('dialog').forEach(function(dl){
+ dl.addEventListener('click',function(e){if(e.target===dl)closeModal(dl)});
+ dl.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){e.preventDefault();closeModal(dl);return}
+  if(e.key!=='Tab')return;
+  var f=focusables(dl);if(!f.length)return;var a=f[0],b=f[f.length-1];
+  if(e.shiftKey&&d.activeElement===a){e.preventDefault();b.focus()}
+  else if(!e.shiftKey&&d.activeElement===b){e.preventDefault();a.focus()}
+ });
+});
+
+/* ---- enquiry form: dialog and contact page share one handler ---- */
+function enqText(f){
+ var v=function(n){var el=f.elements[n];return el?(el.type==='checkbox'?(el.checked?'yes':'no'):(el.value||'').trim()):''};
+ return ['Hello OTI Architects,','','My name: '+v('name'),'Phone: '+v('phone'),'Email: '+v('email'),
+  'Project type: '+v('type'),'Location: '+v('location'),'Budget range: '+v('budget'),'Target start: '+v('start'),'',
+  'About the project:',v('details'),'','Consent to reply: '+v('consent')].join('\r\n');
+}
+function enqSubject(f){var n=f.elements.name;return 'Project enquiry'+(n&&n.value.trim()?' from '+n.value.trim():'')}
+function bindEnq(f){
+ if(!f||f.getAttribute('data-bound'))return;f.setAttribute('data-bound','1');
+ var email=f.getAttribute('data-email'),ep=f.getAttribute('data-endpoint'),key=f.getAttribute('data-key');
+ var waNum=(f.getAttribute('data-wa')||'').replace(/[^0-9]/g,'');
+ var msg=$('#'+f.id.replace('Form','Msg'),f.parentNode)||$('.msg',f);
+ var say=function(t,err){if(!msg)return;msg.textContent=t||'';msg.className='msg'+(err?' err':'')};
+ var V=function(n){var el=f.elements[n];return el?(el.type==='checkbox'?el.checked:(el.value||'').trim()):''};
+ function check(){
+  var errs=[];
+  if(!V('name'))errs.push('your name');
+  if(!V('phone')&&!V('email'))errs.push('a phone number or an email address');
+  if(!V('details'))errs.push('a few words about the project');
+  if(f.elements.consent&&!f.elements.consent.checked)errs.push('your consent to reply');
+  say(errs.length?'Please add '+errs.join(', ')+'.':'',errs.length>0);
+  var first=f.elements[errs.length&&!V('name')?'name':(V('phone')||V('email')?(V('details')?'consent':'details'):'phone')];
+  if(errs.length&&first&&first.focus)first.focus();
+  return !errs.length;
+ }
+ $$('[data-way]',f).forEach(function(b){b.addEventListener('click',function(){
+  if(!check())return;var w=b.getAttribute('data-way'),su=enqSubject(f),bd=enqText(f);
+  if(w==='wa'){if(!waNum){say('WhatsApp is not set up on this copy of the site. Please use email.',true);return}
+   W.open('https://wa.me/'+waNum+'?text='+q(bd),'_blank','noopener');say('WhatsApp is opening. Press send there to finish.')}
+  else if(w==='gmail'){W.open('https://mail.google.com/mail/?view=cm&fs=1&to='+q(email)+'&su='+q(su)+'&body='+q(bd),'_blank','noopener');say('Gmail is opening in a new tab. Press Send there to finish.')}
+  else if(w==='outlook'){W.open('https://outlook.office.com/mail/deeplink/compose?to='+q(email)+'&subject='+q(su)+'&body='+q(bd),'_blank','noopener');say('Outlook is opening in a new tab. Press Send there to finish.')}
+  else if(w==='app'){location.href='mailto:'+email+'?subject='+q(su)+'&body='+q(bd);say('Your email app is opening. Press send there to finish.')}
+  else{copy('To: '+email+'\r\nSubject: '+su+'\r\n\r\n'+bd,function(){say('Copied. Paste it into an email to '+email+'.')},function(){say('Copy was blocked. Please email '+email+' directly.',true)})}
+ })});
+ f.addEventListener('submit',function(e){
+  e.preventDefault();if(!check())return;
+  if(!ep){say('This site has no form service connected, so nothing was sent. Use WhatsApp or email below.',true);return}
+  if(f.elements.website&&f.elements.website.value){done();return}
+  var btn=$('button[type=submit]',f);if(btn)btn.disabled=true;say('Sending...');
+  var data={name:V('name'),phone:V('phone'),email:V('email'),project_type:V('type'),location:V('location'),budget:V('budget'),start:V('start'),message:V('details'),consent:V('consent'),subject:enqSubject(f)};
+  if(key)data.access_key=key;
+  fetch(ep,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
+   .then(function(res){return res.json().catch(function(){return {}}).then(function(j){if(res.ok&&j.success!==false&&j.ok!==false)done();else throw 0})})
+   .catch(function(){if(btn)btn.disabled=false;say('We could not send this just now. Please use WhatsApp or email, or call us.',true)});
+ });
+ function done(){var body=$('#'+f.id.replace('Form','Body'));var doneEl=$('#'+f.id.replace('Form','Done'));
+  if(body)body.hidden=true;if(doneEl)doneEl.hidden=false;say('')}
+ var again=$('[data-enq-again]',f.parentNode)||$('[data-enq-again]',f);
+ if(again)again.addEventListener('click',function(){var body=$('#'+f.id.replace('Form','Body'));var doneEl=$('#'+f.id.replace('Form','Done'));
+  if(body)body.hidden=false;if(doneEl)doneEl.hidden=true;f.reset();var n=f.elements.name;if(n)n.focus();say('')});
+}
+$$('form[data-enq]').forEach(bindEnq);
+
+/* open the dialog from any Start a project link, unless this page shows the full form */
+var enqDlg=$('#enq');
+d.addEventListener('click',function(e){
+ var a=e.target.closest&&e.target.closest('a[data-enqopen]');
+ if(!a||!enqDlg||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+ var here=a.getAttribute('href')||'';
+ if($('#cForm'))return;
+ if(here.indexOf('mailto:')===0)e.preventDefault();
+ if(here.indexOf('#enquire')<0&&here.indexOf('mailto:')!==0&&here.indexOf('contact.html')<0)return;
+ e.preventDefault();openModal(enqDlg,$('#q-name',enqDlg));
+});
+if(enqDlg){var x=$('#enqX',enqDlg);if(x)x.addEventListener('click',function(){closeModal(enqDlg)});}
+if(location.hash==='#enquire'&&!$('#cForm')&&enqDlg)setTimeout(function(){openModal(enqDlg,$('#q-name',enqDlg))},60);
+
+/* copy buttons outside the dead legacy block */
+$$('[data-copy]').forEach(function(btn){btn.addEventListener('click',function(){
+ var t=btn.getAttribute('data-copy');copy(t,function(){btn.textContent='Copied'},function(){btn.textContent='Select and copy'});setTimeout(function(){btn.textContent='Copy address'},2500)})});
+
+/* ---- brief builder: five steps, one printable page ---- */
+var bf=$('#briefForm');
+if(bf){
+ var out=$('#briefOut'),bmsg=$('#briefMsg'),sayB=function(t,err){if(!bmsg)return;bmsg.textContent=t||'';bmsg.className='msg'+(err?' err':'')};
+ var V=function(n){var el=bf.elements[n];return el?(el.value||'').trim():''};
+ function text(){
+  var lines=['PROJECT BRIEF','Prepared for OTI Architects','',
+   '1. What: '+(V('what')||'not given')+(V('desc')?': '+V('desc'):''),
+   '2. Site: '+(V('loc')||'not given')+(V('site')?' ('+V('site')+')':''),
+   '3. Size: '+(V('size')?V('size')+' m2':'not given'),
+   '4. Budget: '+(V('budget')||'not given'),
+   '5. Start: '+(V('start')||'not given'),'',
+   'Contact: '+(V('name')||'not given')+(V('phone')?', '+V('phone'):'')];
+  return lines.join('\n');
+ }
+ function paint(){if(out)out.textContent=text()}
+ bf.addEventListener('input',paint);bf.addEventListener('change',paint);paint();
+ $$('[data-brief]',bf).forEach(function(b){b.addEventListener('click',function(){
+  var t=text(),w=b.getAttribute('data-brief');
+  if(w==='wa'){var n=(bf.getAttribute('data-wa')||'').replace(/[^0-9]/g,'');
+   if(!n){sayB('WhatsApp is not set up on this copy of the site. Please use email.',true);return}
+   W.open('https://wa.me/'+n+'?text='+q(t),'_blank','noopener');sayB('WhatsApp is opening. Press send there to finish.')}
+  else if(w==='email'){location.href='mailto:'+bf.getAttribute('data-email')+'?subject='+q('Project brief')+'&body='+q(t);sayB('Your email app is opening. Press send there to finish.')}
+  else{copy(t,function(){sayB('Brief copied. Paste it into WhatsApp or an email.')},function(){sayB('Copy was blocked. Select the text above and copy it.',true)})}
+ })});
 }
 })();

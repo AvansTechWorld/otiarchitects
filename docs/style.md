@@ -1,0 +1,54 @@
+# OTI Architects style guide
+
+One page. Follow it for every edit to `content/*.json` and every page in `build.py`.
+
+## Voice
+
+- Short sentences. One idea each. Active voice.
+- Say what the firm does, then what the client does next. No adjectives that cannot be checked.
+- Never invent a fact. If a fact is not confirmed, leave it out or write `To be confirmed`. The build fails on guessed values in the project record.
+- No em dashes. Use a full stop, a comma or a colon.
+
+## Letter case
+
+- Sentence case for body copy, headings, buttons and labels.
+- Title case for proper nouns and project names: `Western Province National Court House`, `Workers Mutual Centre`, `Lae Biscuit Co. Factory, Lae`.
+- Company: `OTI Architects` in display text, `OTI Architects Ltd` in the legal name, copyright line and formal documents. Never `OTI architects` or `Oti Architects Ltd`.
+
+## Numbers and units
+
+- Always numerals, even under ten in data: `7 services`, `3 related projects`.
+- Thousands with a comma: `2,400 m2`.
+- Currency: `PGK 10.0m`, `PGK 500,000`. A space after `PGK`, `m` for million, one decimal for millions.
+- Area: `m2` (not m²) in body copy and data.
+- Percentages: `100%`, no space.
+- Dates: `Dec 2026` for a month and year, `2010` for a year, `8 February 1996` when the day matters. Never `12/2026`.
+- Phone: `+675 7686 0928`. Dial link: `tel:+67576860928`.
+- Hours: `Mon to Fri, 8:00 am to 5:00 pm`.
+- Years in practice: computed from the founding year, never typed as a fixed number.
+
+## Status words
+
+Use only these three:
+
+- `Completed 2010` (year of completion)
+- `In progress` (on site now, no year)
+- `Upcoming` (commissioned, not started)
+
+## Legal and professional terms
+
+- `registered architect`, `registered practice`, `PNG Board of Architects`, `PNG Institute of Architects`.
+- `Indicative` for any range. `Fixed fee` only for a fee agreed in writing.
+- Approvals text ends with a prompt to confirm with the authority.
+
+## Drawing-sheet language
+
+- Sheet numbers: `P-01 of 12`.
+- Scale note: `Not to scale` once per sheet, never as a repeating table cell.
+- `Checked` appears only when the client confirms who checked the sheet.
+- Annotation notes describe the drawing, not the design: `Level 00.00`, `Site datum`, `North point`.
+
+## Tok Pisin
+
+- Existing line: `Kam toktok wantaim mipela.` with an English gloss.
+- New Tok Pisin copy is marked **for client review** in the changelog and is not published until a Tok Pisin speaker confirms it.

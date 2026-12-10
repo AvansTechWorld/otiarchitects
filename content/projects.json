@@ -9,7 +9,7 @@
     "statusLabel": "In progress",
     "value": "PGK 10.0m",
     "image": "court-house.jpg",
-    "alt": "Western Province National Court House, project photograph",
+    "alt": "Western Province National Court House in Daru, Western Province",
     "featured": true
   },
   {
@@ -22,7 +22,7 @@
     "statusLabel": "In progress",
     "value": "PGK 5.0m",
     "image": "chen-you.jpg",
-    "alt": "Retail and Warehouse Development, project photograph",
+    "alt": "Chen You Commercial Development, retail and warehouse buildings at 9-Mile, Port Moresby",
     "featured": false
   },
   {
@@ -35,12 +35,12 @@
     "statusLabel": "In progress",
     "value": "PGK 3.0m",
     "image": "aquatic.jpg",
-    "alt": "Koroboro Aquatic Centre, project photograph",
+    "alt": "Koroboro Aquatic Centre in Boroko, Port Moresby",
     "featured": true
   },
   {
     "slug": "daru-residence",
-    "title": "Daru Judge’s Residence",
+    "title": "Daru Judge's Residence",
     "type": "Residential",
     "location": "Daru, Western Province",
     "client": "Western Provincial Government",
@@ -48,12 +48,12 @@
     "statusLabel": "In progress",
     "value": "PGK 2.0m",
     "image": "daru-residence.jpg",
-    "alt": "Daru Judge’s Residence, project photograph",
+    "alt": "Daru Judge's Residence in Daru, Western Province",
     "featured": false
   },
   {
     "slug": "biscuit-lae",
-    "title": "Lae Biscuit Factory",
+    "title": "Lae Biscuit Co. Factory, Lae",
     "type": "Industrial",
     "location": "Independence Drive, Lae",
     "client": "Lae Biscuit Co Ltd",
@@ -61,7 +61,7 @@
     "statusLabel": "Completed 2010",
     "value": "PGK 65.0m",
     "image": "biscuit-lae.jpg",
-    "alt": "Lae Biscuit Factory, project photograph",
+    "alt": "Lae Biscuit Co. factory on Independence Drive, Lae",
     "featured": true
   },
   {
@@ -74,7 +74,7 @@
     "statusLabel": "Completed 2019",
     "value": "PGK 10.0m",
     "image": "koroboro-admin.jpg",
-    "alt": "Koroboro Administration Office, project photograph",
+    "alt": "Koroboro Administration Office at Korobosea, Port Moresby",
     "featured": false
   },
   {
@@ -87,7 +87,7 @@
     "statusLabel": "Completed 2014",
     "value": "PGK 10.0m",
     "image": "lupari.jpg",
-    "alt": "Paga Hill Residential Units, project photograph",
+    "alt": "Residential units at Paga Hill, Port Moresby, built for Issac Lupari",
     "featured": false
   },
   {
@@ -100,7 +100,7 @@
     "statusLabel": "Completed 2009",
     "value": "PGK 5.2m",
     "image": "sao-gabi.jpg",
-    "alt": "Korobosea Residential Units, project photograph",
+    "alt": "Residential units at Korobosea, Port Moresby, built for Judge Sao Gabi",
     "featured": false
   },
   {
@@ -113,7 +113,7 @@
     "statusLabel": "Completed 2001",
     "value": "PGK 8.0m",
     "image": "workers-mutual.jpg",
-    "alt": "Workers Mutual Centre, project photograph",
+    "alt": "Workers Mutual Centre on the Gordons industrial strip, Port Moresby",
     "featured": true
   },
   {
@@ -126,7 +126,7 @@
     "statusLabel": "Completed 2000",
     "value": "PGK 10.0m",
     "image": "rumana.jpg",
-    "alt": "Mutual Rumana Office Complex, project photograph",
+    "alt": "Mutual Rumana Office Complex at Gordons, Port Moresby",
     "featured": false
   },
   {
@@ -139,12 +139,12 @@
     "statusLabel": "Completed 1996",
     "value": "PGK 5.0m",
     "image": "blue-chips.jpg",
-    "alt": "Blue Chips Office Complex, project photograph",
+    "alt": "Blue Chips Office Complex at Waigani, Port Moresby",
     "featured": false
   },
   {
     "slug": "biscuit-pom",
-    "title": "Lae Biscuit Factory, Port Moresby",
+    "title": "Lae Biscuit Co. Factory, Gerehu",
     "type": "Industrial",
     "location": "Gerehu, Port Moresby",
     "client": "Lae Biscuit Co Ltd",
@@ -152,7 +152,7 @@
     "statusLabel": "Completed 1995",
     "value": "PGK 3.0m",
     "image": "biscuit-pom.jpg",
-    "alt": "Lae Biscuit Factory, Port Moresby, project photograph",
+    "alt": "Lae Biscuit Co. factory at Gerehu, Port Moresby",
     "featured": false
   }
 ]

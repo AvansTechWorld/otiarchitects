@@ -1,139 +1,167 @@
-# Oti Architects website
+# OTI Architects website
 
-Plain, static website for Oti Architects, Port Moresby. No framework, no third-party scripts, no tracking.
+Static site for OTI Architects Ltd, Port Moresby, Papua New Guinea.
+Live at <https://avanstechworld.github.io/otiarchitects/>.
 
-The published site is plain HTML, CSS, JavaScript and images. You can upload `dist/` to any static host.
-The repository keeps the source in `content/` (text) and `src/` (design), and `build.py` writes `dist/`.
+Plain HTML, CSS, JavaScript and images. No framework, no build tool to install, no tracking.
+`dist/` is the finished site and can be uploaded to any static host as it is.
+
+---
 
 ## Publish (GitHub Pages, the current host)
 
 1. Push to `main`. The workflow in `.github/workflows/deploy.yml` runs `python3 build.py` and publishes `dist/`.
 2. In GitHub: **Settings → Pages**, source = **GitHub Actions**.
-3. `content/site.json` already has `"url"` = `https://avanstechworld.github.io/otiarchitects` and `"base"` = `"/otiarchitects/"`, so canonical links and `sitemap.xml` are on. For a custom domain, change both values and set `base` back to `"/"`.
-4. The workflow runs `python3 build.py`, so `dist/` is never committed.
-
-## Publish anywhere else (no build step)
-
-`dist/` is the finished site. Upload its contents to any static host. `_headers` (Netlify, Cloudflare Pages) and
-`.htaccess` (cPanel) add security headers. A custom domain, Cloudflare, Gmail and form delivery are covered in `DEPLOY.md`.
+3. `content/site.json` already sets `url` = `https://avanstechworld.github.io/otiarchitects` and
+   `base` = `/otiarchitects/`, so canonical links and `sitemap.xml` are built. For a custom domain,
+   change both values, set `base` back to `/`, and add the domain in **Settings → Pages**.
 
 ## Local check
 
+```bash
+python3 build.py          # builds dist/ and runs every safety check
+cd dist && python3 -m http.server 3000
 ```
-python3 build.py
-```
-It writes `dist/` and runs the safety checks: balanced HTML, no inline styles or scripts, no external resources,
-no broken internal links, every image has alt text, no EXIF data, no blocked words. The build fails with a
-plain-English message if anything is wrong.
 
-Refresh the logo files and icons after changing the mark: `python3 tools/make_brand.py`.
+`build.py` fails on: unbalanced HTML, inline styles, inline scripts, inline event handlers, external
+links other than `wa.me`, images without alt text, broken internal links, blocked words, EXIF data in
+photographs, and JavaScript over 60 KB. Fix the cause; do not skip a check.
 
-## What is in the box
+## How the site is put together
 
-| Path | What it controls |
-|---|---|
-| `content/site.json` | Name, phone, email, postal address, hero text, facts, timeline, credentials, web address |
-| `content/projects.json` | The 12 projects. Each one gets a page with a drawing title block and a spec record |
-| `content/services.json` | The 7 services |
-| `content/team.json` | Team members |
-| `content/faq.json` | The FAQ accordion (also feeds FAQPage schema) |
-| `content/locations.json` | Office, phone and hours |
-| `content/clients.json` | Client names and optional logo files |
-| `build.py` | Generator and safety checks |
-| `src/assets/css/site.css` | The design system |
-| `src/assets/js/app.js` | Menu, filters, dialogs, motion. `boot.js` sets motion and script flags early |
-| `src/assets/images/` | Photos and logo files |
-| `tools/make_brand.py` | Draws `logo.svg`, `logo-light.svg`, `logo-mono.svg`, `logo-mark.svg`, `logo-stacked.svg`, `favicon.svg`, `favicon.png`, `apple-touch-icon.png` |
+| Path | What it is |
+| --- | --- |
+| `content/*.json` | All text and project data. This is the only place an editor changes facts. |
+| `src/assets/css/site.css` | One stylesheet: tokens, layout, components, themes, print. |
+| `src/assets/js/boot.js`, `app.js` | Small scripts. Everything reads without JavaScript. |
+| `core.py` | The parts that appear on every page: head, header, footer, dialogs, form, map, process. |
+| `build.py` | Validation, every page, static files, then the safety checks. |
+| `tools/make_images.py` | Responsive image widths, WebP, social cards, icons. Run it when a photo changes. |
+| `tools/make_brand.py` | The SVG logo files. |
+| `docs/style.md` | Writing and format rules. |
+| `dist/` | Build output. Never edit by hand, never commit it (it is in `.gitignore`). |
 
-## Brand
+Header, footer and dialogs live in `core.py`, so pages cannot drift from each other. There is no
+separate homepage copy of the navigation.
 
-- Wordmark: **Oti Architects**. The previous "OTI Architects Ltd" wording is gone from the site.
-- Colours: navy `#0A1560` (primary), deep `#000191`, blue `#0459F1`, sky `#A9C6FF`, ink `#050A33`, paper `#F3F6FC`, line `#D5DCEC`, mute `#46506F`. Body text on white is `#1b2038`; on navy, use `#CBD9FA` or white.
-- Type: one display face (Georgia, a system serif) for headings, one text face (the system UI sans) for body and labels. Nothing is downloaded, so no third party sees visitors and there is no font flash.
-- Logo clear space: keep at least the height of the ring node free on all sides. Minimum width: 120 px for the horizontal lockup, 24 px for the icon.
-- Do not stretch, recolour outside the palette, or place the dark logo on a dark photo. Use `logo-light.svg` there.
-- Lockups are in `src/assets/images/`. The site header and footer use a vector mark with live text, so they stay sharp at any size.
+## Add or change a project
 
-## Fixed in this build
+1. Open `content/projects.json` and copy an existing entry.
+2. Fill `slug`, `title`, `type`, `location`, `client`, `status` (`current` or `completed`),
+   `statusLabel` (`Completed 2010` or `In progress`), `value`, `image` and `alt`.
+3. Put the photograph in `src/assets/images/`, then run `python3 tools/make_images.py`
+   (it writes the resized JPEG and WebP files, the 1200 x 630 social card, and the icons).
+4. Run `python3 build.py`. The project page, the sheet index, the related projects, the map pin
+   and the capability table all update by themselves.
 
-- Company name is **Oti Architects** everywhere.
-- Phone is `+675 7686 0928` in the text and `tel:+67576860928` in the link, on every page.
-- Hours read `Mon to Fri, 8:00 am to 5:00 pm`. Status labels are `Completed 2010` / `In progress`.
-- The two facts that used to conflict now stand apart: **30 years in practice, since 1996** and **40 years' experience, Managing Director**.
-- Removed "A selection from our portfolio. More projects are being added." (it appeared twice) and "See all 12 projects so far".
-- WhatsApp is wired to `wa.me/67576860928` with a written message, in the header, the floating button and the mobile bar.
-- "Book a scoping call" now opens a day and time picker that sends by WhatsApp or email.
-- The email chooser is a real dialog: Esc closes it, focus is trapped, the choice is remembered on the device.
-- The enquiry form asks for name, phone, email, project type, location, budget range, start date and a description, with inline validation, a success state and a spam honeypot.
-- 404 page, breadcrumbs, active-page state, shrinking sticky header, back-to-top button.
-- Project pages have a drawing title block and a spec record. Missing facts show **To be confirmed**, not a guess.
+Unknown fields are allowed and stay hidden: `role`, `area`, `services`, `credits`, `story`,
+`hotspots`, `coords`, `checkedBy`. The project record shows one honest "More detail coming" note
+instead of a row of "To be confirmed" placeholders. A story is shown only when `story.brief` is
+supplied (see `content/project-story-template.md`).
 
-## Added
+## Add a photograph
 
-- Portfolio filters: type, location, status and year, plus sort. The choice is written into the address, so a filtered list can be shared or bookmarked.
-- Capability statement page (`capability.html`) with a print stylesheet, for tenders.
-- "Design for PNG" section on the About page: ventilation, roof overhangs, cyclone and seismic awareness, flood-aware siting, local materials, cost control.
-- FAQ answers on fee structure, approvals, working with builders and site visits outside Port Moresby, with FAQPage schema.
-- `Architect` schema with phone, hours, area served, address. Canonical, Open Graph and Twitter tags when `url` is set.
-- Logo assets: five SVG lockups, SVG favicon, PNG favicon, apple-touch-icon.
+- Landscape, at least 1200 px wide, JPEG. Remove location and camera metadata (the build rejects EXIF).
+- Alt text names the building, type and place: `Koroboro Administration Office at Korobosea, Port Moresby`.
+- Run `python3 tools/make_images.py`, then `python3 build.py`.
 
-## Not built (and why)
+## Turn on the form
 
-These were in the brief. I left them out because the site has no approved content for them, and guessing would put false facts online.
+The enquiry form is built, validated and has a honeypot, consent checkbox, phone-or-email rule,
+and WhatsApp, Gmail, Outlook, mail-app and copy fallbacks. It does not send by itself yet because no
+form service account exists.
 
-| Feature | Why it is not here | What is needed |
-|---|---|---|
-| Interactive PNG map with pins | No verified coordinates for the three towns, and a rough hand-drawn map would look wrong | Confirmed coordinates, or an approved outline map |
-| Photo hotspot callouts | Each note must describe the actual building | One approved note per pin |
-| Blueprint / photo toggle | There are no line drawings in the repository | One drawing per project |
-| Before/after and drawing-to-building sliders | No paired images | Two matched photos per project |
-| 5-step brief builder | It encodes scope and budget rules that only the firm can set | Approved questions and ranges |
-| Indicative fee and timeline ranges | Any number would be invented | Ranges approved by the firm |
-| Insights articles | The three articles need authorship and checking | Draft text from Oti Architects |
-| Careers page | No policy on attachments or vacancies | Programme details |
-| Testimonials and client logo strip | No approved quotes or logo files. The structure exists (`content/clients.json`, optional `logo`) | Written permission and files |
-| Light / dark theme | The identity is a white drafting sheet; a dark version needs its own palette approval | Brand decision |
-| Installable PWA | Icons and manifest are ready to make, but offline content needs sign-off | Approval to cache contact and capability pages |
-| English / Tok Pisin toggle | Needs translations written by a speaker, not machine text | Tok Pisin text for each heading block |
-| Project gallery lightbox and downloadable sheets | Each project has one photograph today, and no PDF sheets exist | Photo sets and PDF files |
+1. Create a form at <https://formspree.io> or <https://web3forms.com> (both work from a static host
+   with no backend).
+2. Put the endpoint URL in `content/site.json` → `formEndpoint`, and the access key (Web3Forms only)
+   in `formKey`.
+3. Run `python3 build.py`. The content security policy then allows only that one origin, and the
+   privacy page names the service automatically.
+4. Send one test enquiry and confirm it arrives.
 
-## Content checklist for Oti Architects
+## Publish or hide built values
 
-Please send, marked "approved for the website":
+- `content/site.json` → `"showValues": true` publishes the built value on each project page and in
+  the capability table.
+- Set it to `false` and rebuild to hide the column everywhere.
+- **Each client must agree before their project value is published.** Record that consent in
+  writing. The build prints a reminder while values are shown.
 
-1. Project stories: two or three sentences each on the challenge, the response and the outcome.
-2. Floor area (m²) for each project, and the role (design architect, project manager, both).
-3. Credits: engineers, builders, photographers.
-4. Photo sets per project, with the building name and what is shown.
-5. Testimonials with written permission, and client logo files.
-6. Registration certificate and insurance currency dates.
-7. Preferred email address and physical office address.
-8. Tok Pisin wording for the headline sections.
-9. Fee and timeline ranges, if you want them published.
-10. Project sheet PDFs, if you want a download on each project page.
+## Recurring reviews
 
-## Flagged inconsistencies (please confirm)
+- Insurance certificates: `content/site.json` → `"insuranceReview"`. The build warns 90 days before
+  the date. Get current certificates and update the wording on the About and capability pages.
+- `securityExpires` in `content/site.json` keeps `.well-known/security.txt` valid. Extend it yearly.
+- Approvals and fee text: general practice only. Re-read it once a year.
 
-1. **Experience.** "Established 1996" and "40 years experience of our Managing Director" are now shown as two separate facts. The build computes 30 years in practice from 1996. Confirm the 40 years figure and the starting year behind it.
-2. **Postal and street address.** The site lists `P.O. Box 4536, Boroko, NCD` only. No street address appears anywhere in the repository. Confirm the office address if visitors should be able to find it.
-3. **Email.** The site uses `otiarchitects@gmail.com`. Confirm this is the address that is monitored.
-4. **Project values.** Built values (for example "PGK 65.0m" for Lae Biscuit Factory) come from the current site. Confirm they may be published.
-5. **Current work.** Daru Court House, Chen You, Koroboro Aquatic Centre and Daru Judge's Residence are marked In progress, with no year. Confirm the status and expected completion.
-6. **Lae Central Complex, 1987.** It predates the firm (founded 1996). The timeline says it was designed by Alama Oti, which is accurate as a personal credit, not a firm project. Keep or remove?
-7. **Phone display.** The site shows the full country code `+675 7686 0928`. If you prefer the local form in the header, say so.
-8. **Domain.** `content/site.json` uses the GitHub Pages address `https://avanstechworld.github.io/otiarchitects`. When a custom domain is chosen, change `"url"` and `"base"` and push again.
+## Client to confirm
+
+Nothing below was changed silently. Send this list with the site for approval.
+
+1. **WhatsApp number.** Every WhatsApp link uses `+675 7686 0928`. Confirm this number has WhatsApp.
+2. **Built values.** `Lae Biscuit Co. Factory, Lae` (PGK 65.0m), `Workers Mutual Centre` (PGK 8.0m),
+   and the other values come from the previous site. Confirm each client consents to publication, or
+   set `showValues` to false.
+3. **Insurance.** The site says policies are current to February 2027. Supply the certificates and
+   the exact expiry dates.
+4. **Names and spelling.** `Issac Lupari` (Isaac?), `Koroboro International School` (suburb is
+   `Korobosea`), `Daru Judge's Residence` (Judge's or Judges'?), `Kru Tyre` distributor name if it
+   appears anywhere.
+5. **Project values not confirmed by a document.** These are carried over from the previous site and
+   were not re-checked.
+6. **Two Lae Biscuit projects.** Renamed to `Lae Biscuit Co. Factory, Lae` (2010) and
+   `Lae Biscuit Co. Factory, Gerehu` (1995) so they cannot be read as one project. Confirm.
+7. **`Lae Central Complex, 1987`.** It predates the firm. The timeline credits it to Alama Oti as
+   design architect, not to the firm. Keep or remove?
+8. **Registration numbers.** C17-007 (practice) and 044 (Alama Oti) are printed. Confirm they are
+   current.
+9. **Tok Pisin.** Only the existing line `Kam toktok wantaim mipela.` is published. A full English /
+   Tok Pisin toggle needs Tok Pisin copy reviewed by a speaker before it goes live.
+10. **Fee ranges.** No ranges are published. If OTI wants indicative ranges, fill `content/fees.json`
+    and set `"published": true`.
+
+## Not built, and why
+
+| Feature | Why it is not built |
+| --- | --- |
+| Project gallery and lightbox | Each project has one photograph. There is no second image to page through. Add photos, then it can be built. |
+| Drawing / photo toggle | No drawings were supplied, and drawings of client buildings may be confidential. |
+| Hotspot notes on photographs | The pins are built and read `hotspots` from the project file, but no notes have been written or approved. |
+| Before / after slider | No paired before and after images exist. |
+| Testimonials and referees | No approved quotes. Inventing or paraphrasing a client quote is not acceptable. |
+| Individually sized AVIF images | The build produces JPEG and WebP at three widths. AVIF needs an encoder that is not in the build; add `avifenc` and extend `tools/make_images.py` if wanted. |
+| Self-hosted WOFF2 fonts | No licensed font files. The two faces are system fonts: nothing to download, no layout shift, no third-party request. |
+| Service worker for offline pages | The site installs from the web manifest, but pages are not cached offline. A stale cache on a content-managed site causes wrong facts to be shown. |
+| Full Tok Pisin translation | No reviewed Tok Pisin copy. |
+| Live floor-area dimension labels | Floor area is not supplied for any project. Labels show year and built value only. |
 
 ## Accessibility and performance notes
 
-- Semantic landmarks, one `h1` per page, ordered headings, skip link, visible focus rings, 44 px touch targets.
-- Decorative drawing layers are `aria-hidden`. The logo mark is `aria-hidden` and the link carries the name.
-- `prefers-reduced-motion` is respected. The "Pause animation" button works on every page and is remembered on the device.
-- Dialogs use the native `<dialog>` element, so Esc and focus trapping come from the browser.
-- No cookies, no analytics, no external fonts, images or scripts. The privacy page matches this.
-- If you add privacy-friendly analytics later, add its address to the content security policy in `build.py` and describe it on the privacy page first.
+Measured in this build (gzip transfer, one page):
 
-## Privacy and security
+| File | Raw | Gzipped |
+| --- | --- | --- |
+| `index.html` | 36.9 KB | 9.1 KB |
+| `site.css` | 80.6 KB | 19.7 KB |
+| `app.js` | 41.5 KB | 12.0 KB |
+| `boot.js` | 0.7 KB | 0.3 KB |
 
-- Strict content security policy on every page: no inline script or style, no external resources.
-- Images are checked for EXIF data at build time.
-- `security.txt` is published under `/.well-known/`.
+Lighthouse was **not** run in this environment (no Chrome binary, so no honest score to publish).
+Run it before launch:
+
+```bash
+npx lighthouse https://avanstechworld.github.io/otiarchitects/ --preset=desktop --view
+npx lighthouse https://avanstechworld.github.io/otiarchitects/ --form-factor=mobile --view
+```
+
+What the build does provide:
+
+- WCAG 2.2 AA targets: visible focus, 44 px controls, one `h1` per page, ordered headings, skip link,
+  labelled form fields, `aria-live` status messages, focus trap and Esc in every dialog, return focus.
+- Decorative drawing layers are `aria-hidden` with `pointer-events: none`. Pins are the only
+  focusable annotation, and they exist only when a note exists.
+- Motion stops with `prefers-reduced-motion`, with the **Pause animation** control, and with
+  **Low bandwidth**; all three also stop the drawing layer.
+- Light and dark themes follow the system until the reader chooses one.
+- Photographs are lazy loaded with width and height, so nothing shifts.
+- No cookies, no analytics, no third-party requests. The only external links are `wa.me`.

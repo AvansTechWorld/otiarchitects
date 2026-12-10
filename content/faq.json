@@ -16,12 +16,8 @@
     "a": "Yes. We can document the design for your builder, review their shop drawings, and visit the site at agreed stages. We can also run a tender if you have not chosen a builder. We do not ask you to use a particular contractor."
   },
   {
-    "q": "Do you visit sites outside Port Moresby?",
-    "a": "Yes. We have worked in Lae, Daru and other provincial centres and remote districts. Travel and accommodation for site visits are agreed in the fee proposal, and we plan visits around the stage of the work, so the number of trips stays low."
-  },
-  {
     "q": "Do you work outside Port Moresby?",
-    "a": "Yes. We have delivered projects in Lae, Daru and other provincial centres, and we travel for site visits and supervision."
+    "a": "Yes. We have worked in Lae, Daru and other provincial centres and remote districts. Travel and accommodation for site visits are agreed in the fee proposal, and we plan visits around the stage of the work, so the number of trips stays low."
   },
   {
     "q": "Can you manage the whole project, not just the drawings?",
@@ -37,6 +33,6 @@
   },
   {
     "q": "What information do you need to start?",
-    "a": "A short description of what you want to build, the site location, your budget range and when you want to start. Send it through the enquiry form and we reply by phone or email."
+    "a": "A short description of what you want to build, the site location, your budget range and when you want to start. Send it through the enquiry form, the brief builder, WhatsApp or email, and we reply by phone or email."
   }
 ]

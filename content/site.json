@@ -1,6 +1,7 @@
 {
-  "name": "Oti Architects",
-  "short": "Oti Architects",
+  "name": "OTI Architects",
+  "legalName": "OTI Architects Ltd",
+  "short": "OTI Architects",
   "tagline": "Architects & Project Managers",
   "email": "otiarchitects@gmail.com",
   "phones": [
@@ -15,13 +16,16 @@
   "url": "https://avanstechworld.github.io/otiarchitects",
   "base": "/otiarchitects/",
   "securityExpires": "2027-10-31",
+  "insuranceReview": "2027-02-28",
+  "showValues": true,
+  "accent": "#B4762A",
   "hero": {
     "kicker": "Architecture · Design · Consultation · Project Management",
     "title": "Architects and project managers for Papua New Guinea.",
     "sub": "Nationally owned since 1996. Architectural design, consultation and project management for clients from home owners to mid-size commercial developments."
   },
   "about": [
-    "Oti Architects set foot in the industry on 8 February 1996, aiming to make an integral contribution to the development of Papua New Guinea and its growing building industry by delivering the needs of each client effectively and efficiently.",
+    "OTI Architects set foot in the industry on 8 February 1996, aiming to make an integral contribution to the development of Papua New Guinea and its growing building industry by delivering the needs of each client effectively and efficiently.",
     "The firm is 100% nationally owned and provides professional architectural advice and services, in association with a close network of building industry professionals. Work has been undertaken throughout the country, in major provincial centres and remote district areas."
   ],
   "aboutShort": [
@@ -69,7 +73,7 @@
     },
     {
       "y": "2010",
-      "t": "Lae Biscuit Factory completed in Lae."
+      "t": "Lae Biscuit Co. factory completed in Lae."
     },
     {
       "y": "2026",

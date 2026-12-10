@@ -1,41 +1,81 @@
 # Changelog
 
-## v8 — go live
-
-- `content/site.json` sets the live address and base path, so canonical links, `og:url` and `sitemap.xml` are on.
-- `build.py` accepts the canonical link and `og:url` in its external-link check (they are the only absolute URLs) instead of failing the build.
-- Screenshot files are ignored by Git.
-
-## v7 — brand, content and portfolio pass
+## v8 — audit-and-upgrade pass
 
 ### Fixed
-- Company name changes to **Oti Architects** across the whole site, including the logo, footer wordmark, legal pages and page titles.
-- Header phone shows `+675 7686 0928`, and every call link uses `tel:+67576860928`.
-- Hours standardise to `Mon to Fri, 8:00 am to 5:00 pm`.
-- The experience claim is split into two facts: 30 years in practice (since 1996) and 40 years' experience for the Managing Director.
-- Repeated filler removed: "A selection from our portfolio. More projects are being added." and "See all 12 projects so far."
-- WhatsApp works from the header, the floating button and the mobile bar, with a written message.
-- "Book a scoping call" no longer goes nowhere: it opens a preferred-day and time picker.
-- Email chooser dialog closes on Esc and keeps keyboard focus inside.
-- A CSS class clash hid the whole header after the first back-to-top change. The button now uses its own class.
+- Company name standardised: **OTI Architects** in display text, **OTI Architects Ltd** in the legal
+  name, copyright and legal page. Page titles, schema and the footer no longer mix the two.
+- One logo system: inline SVG lockups in the header and footer on every page. The raster
+  `logo.png` / `logo-light.png` are no longer used in the page furniture. New `logo-stacked.svg`,
+  `logo-mono.svg`, `favicon.ico`, `icon-192.png`, `icon-512.png` and a maskable icon.
+- Each page and each project has its own 1200 × 630 social card, with its own alt text. The same
+  `workers-mutual.jpg` card is no longer reused everywhere.
+- Project records no longer show five `To be confirmed` rows. Known facts show; everything still with
+  the client is one line: **More detail coming**, naming what is missing.
+- Drawing title block: `Checked A. Oti` removed (nobody confirmed a checker; a `checkedBy` field is
+  supported), dates read `Dec 2026` or `2010` instead of `12/2026`, `Scale` is one note under the
+  sheet instead of a repeated cell, and a north arrow sits in the block.
+- Related projects always show three, ranked by same type, then same place, then same client.
+  The Court House page no longer shows a single related project.
+- `Lae Biscuit Factory` and `Lae Biscuit Factory, Port Moresby` are renamed
+  `Lae Biscuit Co. Factory, Lae` and `Lae Biscuit Co. Factory, Gerehu`. The Chen You alt text now
+  matches its title.
+- FAQ de-duplicated: the two "outside Port Moresby" questions are merged. Home and Contact read the
+  same `content/faq.json`, so they cannot drift.
+- "Send it through the enquiry form" now points at a real form, on the Contact page and in the
+  Start a project dialog.
+- WhatsApp is a real `https://wa.me/67576860928?text=...` link in the HTML. It works with
+  JavaScript off, and the header, floating button and mobile bar all use it.
+- Capability page contradiction removed: it no longer says the registration numbers are "available
+  on request" while printing them above.
+- Home "Where we have built" counts completed and in-progress projects separately.
+- Team: Rita Oti has a monogram in the same frame as the photographs; qualifications and experience
+  use one labelled format, and years appear only where they were confirmed.
+- Repeated lines removed ("A selection from our portfolio. More projects are being added.").
+- Header no longer overflows once the Services link and both buttons are present.
 
 ### Improved
-- Header, footer and favicons use vector logo files instead of raster images. Five lockups plus an icon and touch icon are included.
-- Project pages carry a drawing title block (sheet number, drawn by, checked, date, scale, status) and a full spec record: client, location, type, status, year, role, floor area, value, services, credits. Unknown facts read **To be confirmed**.
-- Project pages show a site-datum dimension strip that draws itself in, and keep the previous/next banner and related projects.
-- Portfolio filters: type, location, status and year; sort by newest, oldest or title. The filter state is written into the address bar, so a filtered view can be shared.
-- Enquiry form asks for budget range and preferred start date, and sends both through the form service, Gmail, Outlook or the device mail app.
-- FAQ expanded with answers on fee structure, approval timelines in NCD and the provinces, working with builders, and site visits outside Port Moresby.
-- About page gains a "Design for PNG" section on tropical, cyclone-aware, flood-aware and cost-conscious design.
-- 404 page now helps: it links to the main pages and explains the likely cause.
-- Back-to-top button appears after one screen of scrolling.
-- The mobile menu carries the two main actions, and the header no longer wraps into three rows.
+- `core.py` now holds the head, header, footer, dialogs and form once. A page cannot have a different
+  header or footer from the rest of the site.
+- Typography and palette: navy `#0A1560`, one warm accent (`#B4762A`, 4.7:1 on white), and a neutral
+  ramp, with ratios written in `/brand.html`. Light and dark themes; the reader's choice is remembered.
+- Responsive images: JPEG and WebP at three widths with `srcset`, `sizes`, width and height.
+- Contact form asks for budget range, target start and consent, with inline validation, a honeypot,
+  and WhatsApp / Gmail / Outlook / mail-app / copy fallbacks that carry the same fields.
+- Both dialogs trap focus, close on Esc, return focus and lock scrolling. The mail-provider choice is
+  remembered.
+- Portfolio filters write `?type=&place=&status=&year=&sort=` to the address bar, show a result count
+  and an empty state.
+- Sticky header compacts, then tucks away on scroll down; back-to-top stays in the footer.
+- 404, sitemap, robots, canonical, breadcrumb, FAQ, Service, Architect and CreativeWork schema.
+- Print stylesheet for the capability statement and the brief; the page tells the reader to use the
+  browser's Print command and Save as PDF. No `window.print()` call.
 
 ### Added
-- Capability statement page with a print stylesheet and a project table, for tender and procurement teams.
-- `Architect` schema with phone, opening hours and areas served, on the home, contact and capability pages.
-- `tools/make_brand.py`, which draws every logo lockup and icon file.
-- README rebuilt: deployment, content checklist and flagged inconsistencies.
+- **Drawing annotation layer** on project pages: site grid, dimension line, level mark, north point,
+  drawn with `stroke-dashoffset`, plus year and value labels from the project data. Hidden with
+  reduced motion, Pause animation, or Low bandwidth. `aria-hidden` and pointer-events none.
+- **Numbered hotspot pins** driven by `hotspots` in the project file, with hover, tap and keyboard
+  notes. No pins render because no notes have been approved.
+- **Clickable sheet index** on every project page.
+- **Outline map of Papua New Guinea** with pins for Port Moresby, Lae and Daru. Pins filter the
+  portfolio and show completed and in-progress counts. Drawn from public country geometry, no tiles.
+- **Process timeline** for the seven services: what the client provides, what OTI delivers, the
+  decision point.
+- **Brief builder** at `/brief.html`: five steps, one page, sent by WhatsApp or email, printable.
+- **Fees and programme** section (fixed fee after scoping, what moves each) and an **approvals
+  guide** for NCD and the provinces, with "confirm with the authority".
+- **Insights** page with three short articles from practice already on the site.
+- **Brand page** at `/brand.html`: lockups, clearspace, minimum sizes, palette with contrast ratios,
+  type, do and do not, file list.
+- `docs/style.md`, `content/project-story-template.md` and `content/fees.json` as fill-in hooks.
+- Low-bandwidth mode (smaller images, no annotation animation), remembered on the device, and a web
+  manifest with maskable icons for installation.
+- Build warnings for insurance expiry, published built values, missing story text and a missing form
+  service.
 
-### Known gaps
-Hotspot callouts, blueprint toggles, before/after sliders, brief builder, fee ranges, insights, careers, testimonials, dark theme, PWA and the PNG map are not built. Each needs approved content or a decision from the firm. The reasons are listed in the README.
+### Performance
+
+Measured gzip transfer per page in this build: HTML 9.1 KB, CSS 19.7 KB, JS 12.3 KB total.
+Lighthouse was not run: this environment has no Chrome binary, so no score is claimed here.
+Run `npx lighthouse` before launch and record the result.
