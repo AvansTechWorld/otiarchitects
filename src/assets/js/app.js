@@ -1,10 +1,14 @@
 (function(){
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 /* ---------- menu + header ---------- */
-var b=$('#menuBtn'),n=$('#nav');
-if(b&&n){b.addEventListener('click',function(){b.setAttribute('aria-expanded',String(n.classList.toggle('open')))});
- $$('#nav a').forEach(function(a){a.addEventListener('click',function(){n.classList.remove('open');b.setAttribute('aria-expanded','false')})});
- document.addEventListener('keydown',function(e){if(e.key==='Escape'&&n.classList.contains('open')){n.classList.remove('open');b.setAttribute('aria-expanded','false');b.focus()}})}
+var b=$('#menuBtn'),n=$('#nav'),nx=$('#navClose'),root=document.documentElement;
+if(b&&n){
+ function setMenu(open){n.classList.toggle('open',open);b.setAttribute('aria-expanded',String(open));root.classList.toggle('nav-open',open);if(open&&nx)setTimeout(function(){nx.focus()},40)}
+ b.addEventListener('click',function(){setMenu(!n.classList.contains('open'))});
+ if(nx)nx.addEventListener('click',function(){setMenu(false);b.focus()});
+ $$('#nav a').forEach(function(a){a.addEventListener('click',function(){setMenu(false)})});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&n.classList.contains('open')){setMenu(false);b.focus()}});
+ window.addEventListener('resize',function(){if(window.innerWidth>960&&n.classList.contains('open'))setMenu(false)},{passive:true})}
 var h=$('header.top');if(h){var f=function(){h.classList.toggle('sc',window.scrollY>8)};f();window.addEventListener('scroll',f,{passive:true})}
 
 /* ---------- projects: filter chips + image/index views ---------- */
@@ -166,7 +170,7 @@ if(rm)return;
 var bar=d.createElement('div');bar.className='prog';bar.setAttribute('aria-hidden','true');d.body.appendChild(bar);
 var hd=d.querySelector('header.top'),nv=d.getElementById('nav'),ly=W.scrollY,tk=false;
 function pos(){tk=false;var y=W.scrollY,m=r.scrollHeight-W.innerHeight;bar.style.setProperty('--p',m>0?Math.min(1,y/m).toFixed(4):'0');
- if(hd){var busy=(nv&&nv.classList.contains('open'))||hd.contains(d.activeElement)||r.classList.contains('lock');
+ if(hd){var busy=(nv&&nv.classList.contains('open'))||hd.contains(d.activeElement)||r.classList.contains('lock')||r.classList.contains('nav-open');
   if(y<200||y<ly-4||busy)hd.classList.remove('hid');else if(y>ly+6)hd.classList.add('hid')}
  ly=y}
 function ask(){if(!tk){tk=true;requestAnimationFrame(pos)}}

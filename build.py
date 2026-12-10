@@ -75,7 +75,7 @@ def head(title, desc, R, path, home=False):
 def header(R, cur):
     nav = ''.join(f'<a href="{R}{h}"' + (' aria-current="page"' if h == cur else '') + f'>{l}</a>' for h, l in NAV)
     return (            f'<header class="top"><div class="wrap bar"><a class="brand" href="{R}index.html" aria-label="{E(site["name"])}, home">{img("logo.png", site["name"] + ", " + site["tagline"], R, lazy=False)}</a>'
-            f'<nav id="nav" class="nav" aria-label="Main">{nav}</nav><div class="hdr-cta"><a class="hdr-tel" href="tel:+67576860928">Call 7686 0928</a><button type="button" class="btn line" data-wa="https://wa.me/67576860928?text=Hi%20OTI%20Architects%2C%20I%27d%20like%20to%20book%20a%20scoping%20call.">Book a scoping call</button><a class="btn" href="{MAIL}"{ENQ}>Start a project</a></div><button id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button></div></header><main id="main">')
+            f'<nav id="nav" class="nav" aria-label="Main"><button type="button" class="nav-x" id="navClose" aria-label="Close menu">Close</button>{nav}</nav><div class="hdr-cta"><a class="hdr-tel" href="tel:+67576860928">Call 7686 0928</a><button type="button" class="btn line" data-wa="https://wa.me/67576860928?text=Hi%20OTI%20Architects%2C%20I%27d%20like%20to%20book%20a%20scoping%20call.">Book a scoping call</button><a class="btn" href="{MAIL}"{ENQ}>Start a project</a></div><button id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button></div></header><main id="main">')
 def mailpick():
     ph = ' or '.join(f'<a href="tel:{p["tel"]}">{p["label"]}</a>' for p in site['phones'])
     return (f'<dialog id="mp" class="enq mp" aria-labelledby="mpT" data-email="{E(EM)}"><div class="in"><button class="x" type="button" id="mpX" aria-label="Close">Close</button>'
@@ -171,25 +171,14 @@ def _ruler_side():
         h=10 if i%5==0 else (6 if i%2==0 else 3)
         p.append(f'M96 {y}h{h}'); y+=16; i+=1
     return ''.join(p)
-def _shade_strokes():
-    p=[]; x=-80
-    while x<=680:
-        p.append(f'<path class="sh" d="M{x} 340L{x+240} 40"/>')
-        x+=14
-    return ''.join(p)
 RULER = '<path class="dr rul" pathLength="1" d="' + _ruler_marks() + _ruler_side() + '"/>'
-SHADE = '<g class="shade" clip-path="url(#tc)"><g clip-path="url(#sw)">' + _shade_strokes() + '</g></g>'
 DRAW = ('<svg viewBox="0 0 640 560" role="img" aria-labelledby="mkt"><title id="mkt">Drawing of the OTI Architects mark: a roof triangle over a ring on a base line, set out on a structural grid</title>'
- '<defs><clipPath id="tc"><polygon points="320,84 96,330 544,330"/></clipPath><clipPath id="sw"><rect class="swr" x="0" y="0" width="640" height="560"/></clipPath>'
+ '<defs><clipPath id="tc"><polygon points="320,84 96,330 544,330"/></clipPath>'
  '<filter id="sk" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.8" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>'
- '<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0,0 L0,8" stroke="rgba(255,255,255,.32)" stroke-width=".7"/></pattern>'
- '<pattern id="cross" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0,0 L10,10 M10,0 L0,10" stroke="rgba(255,255,255,.16)" stroke-width=".5"/></pattern>'
  '</defs>'
- '<g filter="url(#sk)"><path class="dr gx a1" pathLength="1" d="M96 44V520"/><path class="dr gx a1" pathLength="1" d="M544 44V520"/><path class="dr gx a2" pathLength="1" d="M320 44V520"/><path class="dr gx a2" pathLength="1" d="M20 210H620"/></g>'
+ '<g filter="url(#sk)"><path class="dr frame" pathLength="1" d="M20 44H620V520H20Z"/></g>'
  '<g filter="url(#sk)"><path class="dr rule" pathLength="1" d="M20 352H620M20 392H620M20 412H620"/></g>'
- '<g clip-path="url(#tc)"><rect class="tri-fill" x="0" y="0" width="640" height="340" fill="#0459F1"/><rect class="tri-hatch" x="0" y="0" width="640" height="340" fill="url(#hatch)"/><rect class="tri-cross" x="0" y="0" width="640" height="340" fill="url(#cross)"/>'
- + SHADE +
- '</g>'
+ '<g clip-path="url(#tc)"><rect class="tri-fill" x="0" y="0" width="640" height="340" fill="#0459F1"/></g>'
  '<g filter="url(#sk)"><path class="dr a3" pathLength="1" d="M262 330H96L320 84 544 330H378"/></g>'
  '<g filter="url(#sk)"><path class="dr a4" pathLength="1" d="M20 372H620"/></g>'
  '<g filter="url(#sk)"><circle class="disc" cx="320" cy="372" r="52"/><circle class="dr a5" pathLength="1" cx="320" cy="372" r="52"/></g>'
