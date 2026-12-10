@@ -159,20 +159,39 @@ def card(p, i, R):
     live = p['status'] == 'current'; cl = f'<p class="cl">{E(p["client"])}</p>' if p.get('client') else ''
     return (f'<a class="card reveal" href="{R}projects/{p["slug"]}.html" data-c="{p["type"].lower()}{" current" if live else ""}"><div class="im">{img(p["image"], p["alt"], R)}<span class="st{" live" if live else ""}">{E(p["statusLabel"])}</span></div>'
             f'<div class="bd"><p class="meta"><span class="ref">{i+1:02d}</span><span>{E(p["type"])}</span></p><h3>{E(p["title"])}</h3><p class="cl">{E(p["location"])}</p>{cl}</div></a>')
+def _ruler_marks():
+    p=[]; x=96; i=0
+    while x<=544:
+        h=11 if i%5==0 else (7 if i%2==0 else 4)
+        p.append(f'M{x} 331V{331+h}'); x+=16; i+=1
+    y=44; j=0
+    while y<=520:
+        h=11 if j%5==0 else (7 if j%2==0 else 4)
+        p.append(f'M95 {y}H{95-h}'); y+=16; j+=1
+    return ''.join(p)
+def _shade_strokes():
+    p=[]; x=60; i=1
+    while x<=600 and i<=10:
+        p.append(f'<path class="dr sh s{i}" pathLength="1" d="M{x} 340L{x+210} 44"/>')
+        x+=58; i+=1
+    return ''.join(p)
+RULER = '<path class="dr rul" pathLength="1" d="' + _ruler_marks() + '"/>'
+SHADE = '<g class="shade" clip-path="url(#tc)">' + _shade_strokes() + '</g>'
 DRAW = ('<svg viewBox="0 0 640 560" role="img" aria-labelledby="mkt"><title id="mkt">Drawing of the OTI Architects mark: a roof triangle over a ring on a base line, set out on a structural grid</title>'
  '<defs><clipPath id="tc"><polygon points="320,84 96,330 544,330"/></clipPath>'
  '<filter id="sk" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.8" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>'
- '<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0,0 L0,8" stroke="rgba(10,21,96,.22)" stroke-width=".7"/></pattern>'
- '<pattern id="cross" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0,0 L10,10 M10,0 L0,10" stroke="rgba(10,21,96,.12)" stroke-width=".5"/></pattern>'
+ '<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0,0 L0,8" stroke="rgba(255,255,255,.32)" stroke-width=".7"/></pattern>'
+ '<pattern id="cross" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0,0 L10,10 M10,0 L0,10" stroke="rgba(255,255,255,.16)" stroke-width=".5"/></pattern>'
  '</defs>'
  '<g filter="url(#sk)"><path class="dr gx a1" pathLength="1" d="M96 44V520"/><path class="dr gx a1" pathLength="1" d="M320 44V520"/><path class="dr gx a1" pathLength="1" d="M544 44V520"/><path class="dr gx a2" pathLength="1" d="M20 210H620"/></g>'
  '<g class="bub" text-anchor="middle" font-size="13"><circle cx="96" cy="26" r="15"/><circle cx="320" cy="26" r="15"/><circle cx="544" cy="26" r="15"/><text x="96" y="31">A</text><text x="320" y="31">B</text><text x="544" y="31">C</text></g>'
- '<defs><linearGradient id="triGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0459F1" stop-opacity=".22"/><stop offset="55%" stop-color="#A9C6FF" stop-opacity=".10"/><stop offset="100%" stop-color="#000191" stop-opacity=".28"/></linearGradient><linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="50%" stop-color="#fff" stop-opacity=".35"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
- '<g clip-path="url(#tc)"><rect class="tri-fill" x="0" y="0" width="640" height="340" fill="url(#triGrad)"/><rect x="0" y="0" width="640" height="340" fill="url(#hatch)" opacity=".6"/><rect x="0" y="0" width="640" height="340" fill="url(#cross)" opacity=".5"/>'
+ '<defs><linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="50%" stop-color="#fff" stop-opacity=".35"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
+ '<g clip-path="url(#tc)"><rect class="tri-fill" x="0" y="0" width="640" height="340" fill="#0459F1"/><rect class="tri-hatch" x="0" y="0" width="640" height="340" fill="url(#hatch)"/><rect class="tri-cross" x="0" y="0" width="640" height="340" fill="url(#cross)"/>'
+ + SHADE +
  '<g class="tri-lines"><path d="M0 90H640"/><path d="M0 150H640"/><path d="M0 210H640"/><path d="M0 270H640"/><path d="M0 330H640"/></g>'
  '<g class="tri-dots"><circle cx="150" cy="130" r="2.6"/><circle cx="230" cy="190" r="2"/><circle cx="310" cy="110" r="3"/><circle cx="395" cy="200" r="2.2"/><circle cx="470" cy="145" r="2.6"/><circle cx="540" cy="230" r="2"/><circle cx="190" cy="280" r="1.9"/><circle cx="420" cy="290" r="1.9"/></g>'
  '<rect class="tri-sweep" x="-640" y="0" width="640" height="340" fill="url(#sweepGrad)"/></g>'
- '<g filter="url(#sk)"><path class="dr a3" pathLength="1" d="M262 330H96L320 84 544 330H378"/><path class="dr a4" pathLength="1" d="M20 372H268M372 372H620"/></g>'
+ '<g filter="url(#sk)"><path class="dr a3" pathLength="1" d="M262 330H96L320 84 544 330H378"/><path class="dr a4" pathLength="1" d="M20 372H268M372 372H620"/></g><g filter="url(#sk)">' + RULER + '</g>'
  '<g filter="url(#sk)"><circle class="disc" cx="320" cy="372" r="52"/><circle class="dr a5" pathLength="1" cx="320" cy="372" r="52"/></g>'
  '<g class="core" text-anchor="middle"><circle cx="320" cy="372" r="40"/><text class="est" x="320" y="366" font-size="11">Est.</text><text class="yr" x="320" y="388" font-size="24">1996</text></g>'
  '<g filter="url(#sk)"><path class="dr dim a6" pathLength="1" d="M96 384V484M544 384V484M96 470H544M90 476L102 464M538 476L550 464"/></g>'

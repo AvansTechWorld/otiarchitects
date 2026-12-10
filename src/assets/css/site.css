@@ -443,17 +443,23 @@ html.rmx .btn,html.rmx .btn:hover{transform:none!important}
 /* ================= hero mark: dynamic feel (static, no continuous motion) =================
    One-time draw-in only; no infinite ambient animations (they caused repaint jank). */
 .hero::after{display:block;content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(62% 52% at 70% 36%,rgba(4,89,241,.16),transparent 60%),radial-gradient(46% 46% at 28% 72%,rgba(169,198,255,.12),transparent 60%)}
-.mark .tri-fill{opacity:.85}
-.mark .tri-lines path{stroke:#fff;stroke-width:1;opacity:.18}
-.mark .tri-lines path:nth-child(2){opacity:.14}
-.mark .tri-lines path:nth-child(3){opacity:.2}
-.mark .tri-lines path:nth-child(4){opacity:.12}
-.mark .tri-lines path:nth-child(5){opacity:.16}
-.mark .tri-dots circle{opacity:.7}
+.mark .tri-fill{opacity:1;transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:fillWipe 1.5s var(--ease) calc(.6s + var(--o,.35s)) forwards}
+@keyframes fillWipe{to{transform:scaleX(1)}}
+.mark .tri-hatch{opacity:0;animation:fade .8s calc(1.6s + var(--o,.35s)) forwards}
+.mark .tri-cross{opacity:0;animation:fade .9s calc(1.9s + var(--o,.35s)) forwards}
+.mark .tri-lines path{stroke:#fff;stroke-width:1;opacity:.3}
+.mark .tri-lines path:nth-child(2){opacity:.24}
+.mark .tri-lines path:nth-child(3){opacity:.34}
+.mark .tri-lines path:nth-child(4){opacity:.2}
+.mark .tri-lines path:nth-child(5){opacity:.28}
+.mark .tri-dots circle{opacity:.85;fill:#fff}
+.mark .sh{stroke:rgba(255,255,255,.6);stroke-width:1.3;animation-duration:.55s;animation-delay:calc(.9s + var(--o,.35s) + var(--d,0s))}
+.mark .s1{--d:0s}.mark .s2{--d:.06s}.mark .s3{--d:.12s}.mark .s4{--d:.18s}.mark .s5{--d:.24s}.mark .s6{--d:.3s}.mark .s7{--d:.36s}.mark .s8{--d:.42s}.mark .s9{--d:.48s}.mark .s10{--d:.54s}
+.mark .rul{stroke:rgba(10,21,96,.6);stroke-width:1.2}
 .mark .tri-sweep{display:none}
 .mark .disc{transform-box:fill-box;transform-origin:center;opacity:0;animation:fade .6s calc(1.2s + var(--o,.35s)) forwards}
 .mark .core{animation:pop .8s calc(1.6s + var(--o, .35s)) cubic-bezier(.2,1.3,.4,1) forwards}
 .mark .a3,.mark .a5{animation:draw 1.25s var(--ease) calc(var(--t,0s) + var(--o,.35s)) forwards}
 .mark .gx{opacity:.3}
-@media(prefers-reduced-motion:reduce){.mark .disc,.mark .core,.mark .a3,.mark .a5{animation:none!important;opacity:1}}
-html.rmx .mark .disc,html.rmx .mark .core,html.rmx .mark .a3,html.rmx .mark .a5{animation:none!important;opacity:1}
+@media(prefers-reduced-motion:reduce){.mark .disc,.mark .core,.mark .a3,.mark .a5{animation:none!important;opacity:1}.mark .tri-fill{transform:none;animation:none!important;opacity:1}.mark .sh,.mark .rul,.mark .tri-hatch,.mark .tri-cross{animation:none!important;opacity:1}}
+html.rmx .mark .disc,html.rmx .mark .core,html.rmx .mark .a3,html.rmx .mark .a5{animation:none!important;opacity:1}html.rmx .mark .tri-fill{transform:none;animation:none!important;opacity:1}html.rmx .mark .sh,html.rmx .mark .rul,html.rmx .mark .tri-hatch,html.rmx .mark .tri-cross{animation:none!important;opacity:1}
