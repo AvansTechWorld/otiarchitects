@@ -1,7 +1,23 @@
 [
   {
     "q": "How much does an architect cost?",
-    "a": "Fees depend on the size and complexity of the project. We quote a fixed fee after a short scoping conversation, so you know the cost before you commit."
+    "a": "Fees depend on the size, the site and the complexity of the project. We quote a fixed fee after a short scoping conversation, so you know the cost before you commit. The fee covers the stages you ask for: brief, concept, documentation, approvals, tender and site supervision."
+  },
+  {
+    "q": "How are your fees worked out?",
+    "a": "We price the work, not the clock. The scoping conversation sets the scope and the stages, then we send one fixed fee in writing. Out-of-scope changes, extra site visits and long approval delays are agreed with you before they are charged. We do not charge a percentage of the build cost without saying so."
+  },
+  {
+    "q": "How long do approvals take?",
+    "a": "Approval times are set by the authorities, not by us, and they change with the workload of each office. In the National Capital District, planning and building approvals go through the city authority. In the provinces, the provincial physical planning office handles planning and the local authority handles building. We prepare and lodge the drawings, answer the comments, and follow up. We give you an estimate in writing at the start, clearly marked as an estimate."
+  },
+  {
+    "q": "Can you work with my builder?",
+    "a": "Yes. We can document the design for your builder, review their shop drawings, and visit the site at agreed stages. We can also run a tender if you have not chosen a builder. We do not ask you to use a particular contractor."
+  },
+  {
+    "q": "Do you visit sites outside Port Moresby?",
+    "a": "Yes. We have worked in Lae, Daru and other provincial centres and remote districts. Travel and accommodation for site visits are agreed in the fee proposal, and we plan visits around the stage of the work, so the number of trips stays low."
   },
   {
     "q": "Do you work outside Port Moresby?",
@@ -13,7 +29,7 @@
   },
   {
     "q": "How long does a typical project take?",
-    "a": "Timelines depend on the size and complexity of the project. We set a programme with you at the start."
+    "a": "Timelines depend on the size and complexity of the project. A house is quicker than a school or a factory. We set a programme with you at the start, and we tell you when an approval delay moves it."
   },
   {
     "q": "Do I need an architect for a small house?",

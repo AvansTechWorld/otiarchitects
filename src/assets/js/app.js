@@ -79,7 +79,7 @@ if(dlg&&form){
  $$('a[data-enquire]').forEach(function(a){a.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();openD()})});
  if(location.hash==='#enquire')openD();
  var subject=function(){return 'Project enquiry'+(V('name')?' from '+V('name'):'')};
- var body=function(){return ['Hello OTI Architects,','','My name: '+V('name'),'Phone: '+V('phone'),'Email: '+V('email'),'Project type: '+V('type'),'Location: '+V('location'),'','About the project:',V('details')].join('\r\n')};
+ var body=function(){return ['Hello Oti Architects,','','My name: '+V('name'),'Phone: '+V('phone'),'Email: '+V('email'),'Project type: '+V('type'),'Location: '+V('location'),'Budget range: '+V('budget'),'Preferred start: '+V('start'),'','About the project:',V('details')].join('\r\n')};
  var valid=function(){F('email').setCustomValidity(!V('email')&&!V('phone')?'Please give a phone number or an email address so we can reply.':'');
   if(!V('name')){F('name').setCustomValidity('Please tell us your name.')}else F('name').setCustomValidity('');
   if(!V('details')){F('details').setCustomValidity('Please add a few words about the project.')}else F('details').setCustomValidity('');
@@ -100,7 +100,7 @@ if(dlg&&form){
  form.addEventListener('submit',function(e){
   e.preventDefault();if(!EP)return;if(V('website')){done();return}if(!valid())return;
   var s=$('#enqSend');s.disabled=true;msg('Sending...');
-  var data={name:V('name'),phone:V('phone'),email:V('email'),project_type:V('type'),location:V('location'),message:V('details'),subject:subject()};if(KEY)data.access_key=KEY;
+  var data={name:V('name'),phone:V('phone'),email:V('email'),project_type:V('type'),location:V('location'),budget:V('budget'),start:V('start'),message:V('details'),subject:subject()};if(KEY)data.access_key=KEY;
   fetch(EP,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(r.ok&&j.success!==false&&j.ok!==false){done()}else throw 0})})
    .catch(function(){s.disabled=false;var d=$('details.alt',dlg);if(d)d.open=true;msg('We could not send this just now. Please use one of the email options below, or call us.',true)})});
@@ -261,4 +261,76 @@ if(!rm&&fine){
  })},{threshold:.45});
  $$('.fact b[data-count-target]').forEach(function(b){if(cio)cio.observe(b);else b.textContent=b.dataset.countTarget+b.dataset.countSuffix})
 })();
+})();
+
+/* ================= v7: portfolio filters, scoping-call picker, back to top ================= */
+(function(){
+var d=document,W=window,$=function(s,x){return (x||d).querySelector(s)},$$=function(s,x){return [].slice.call((x||d).querySelectorAll(s))};
+
+/* back to top */
+var tt=$('#toTop');
+if(tt){var up=function(){tt.classList.toggle('on',W.scrollY>600)};up();W.addEventListener('scroll',up,{passive:true});
+ tt.addEventListener('click',function(){var soft=!(W.matchMedia&&W.matchMedia('(prefers-reduced-motion:reduce)').matches);W.scrollTo({top:0,behavior:soft?'smooth':'auto'})})}
+
+/* scoping call: preferred day and time, sent by WhatsApp or email */
+var bk=$('#book');
+if(bk){
+ var bf=$('#bookForm'),bmsg=$('#bookMsg'),F=function(n){return bf&&bf.elements[n]},V=function(n){return (F(n)&&F(n).value||'').trim()};
+ var say=function(t,err){if(!bmsg)return;bmsg.textContent=t||'';bmsg.className='msg'+(err?' err':'')};
+ var closeB=function(){if(typeof bk.close==='function')bk.close();else bk.removeAttribute('open');d.documentElement.classList.remove('lock')};
+ var openB=function(){var nm=$('#nav');if(nm)nm.classList.remove('open');if(typeof bk.showModal==='function'){if(!bk.open)bk.showModal()}else bk.setAttribute('open','');d.documentElement.classList.add('lock');setTimeout(function(){if(F('name'))F('name').focus()},30)};
+ $$('[data-book]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openB()})});
+ bk.addEventListener('close',function(){d.documentElement.classList.remove('lock')});
+ bk.addEventListener('click',function(e){if(e.target===bk)closeB()});
+ var bx=$('#bookX');if(bx)bx.addEventListener('click',closeB);
+ if(bf){
+  var text=function(){return ['Scoping call request','','Name: '+V('name'),'Phone: '+V('phone'),'Preferred day: '+(V('day')||'not given'),'Preferred time: '+V('time')].join('\n')};
+  var valid=function(){var ok=true;
+   F('name').setCustomValidity(V('name')?'':'Please tell us your name.');if(!F('name').checkValidity())ok=false;
+   F('day').setCustomValidity(V('day')?'':'Please pick a day.');if(!F('day').checkValidity())ok=false;
+   if(!ok)bf.reportValidity();return ok};
+  bf.addEventListener('input',function(){F('name').setCustomValidity('');F('day').setCustomValidity('')});
+  $$('[data-booknow]',bk).forEach(function(b){b.addEventListener('click',function(){
+   if(!valid())return;var t=text(),w=b.getAttribute('data-booknow');
+   if(w==='wa'){var n=(bk.getAttribute('data-wa-num')||'').replace(/[^\d]/g,'');
+    if(!n){say('WhatsApp is not set up yet. Please send the request by email.',true);return}
+    W.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank','noopener');say('WhatsApp is opening. Press send there to finish.')}
+   else{location.href='mailto:'+bk.getAttribute('data-email')+'?subject='+encodeURIComponent('Scoping call request')+'&body='+encodeURIComponent(t);say('Your email app is opening. Press send there to finish.')}})});
+ }
+}
+
+/* portfolio: type, location, status and year, with sort and a shareable address */
+var grid=$('#vGrid');
+if(grid){
+ var list=$('#vList'),cards=$$('.card',grid),rows=list?$$('.row',list):[];
+ var chipRow=$$('.chip[data-f]'),place=$('#fPlace'),status=$('#fStatus'),year=$('#fYear'),sort=$('#fSort');
+ var count=$('#count'),empty=$('#empty'),reset=$('#fReset'),note=$('#fNote');
+ var T=function(){var c=chipRow.filter(function(x){return x.classList.contains('on')})[0];return c?c.getAttribute('data-f'):'all'};
+ var S=function(){return {t:T(),p:place?place.value:'',s:status?status.value:'',y:year?year.value:'',o:sort?sort.value:'new'}};
+ var ok=function(el,t){return (t.t==='all'||el.getAttribute('data-t')===t.t)&&(!t.p||el.getAttribute('data-p')===t.p.toLowerCase())&&(!t.s||el.getAttribute('data-s')===t.s)&&(!t.y||el.getAttribute('data-y')===t.y)};
+ var key=function(c){var y=c.getAttribute('data-y');return y?parseInt(y,10):9999};
+ var title=function(c){return c.getAttribute('data-title')||''};
+ var order=function(a,b,t){if(t.o==='az')return title(a)<title(b)?-1:1;return t.o==='old'?key(a)-key(b):key(b)-key(a)};
+ var apply=function(push){var t=S(),n=0;
+  cards.forEach(function(c){var v=ok(c,t);c.hidden=!v;if(v)n++});
+  rows.forEach(function(r){r.hidden=!ok(r,t)});
+  if(count)count.textContent='Showing '+n+' of '+cards.length+' projects';
+  if(empty)empty.hidden=n>0;
+  if(note){var w=[];if(t.t!=='all')w.push(t.t);if(t.p)w.push(t.p);if(t.s)w.push(t.s==='current'?'in progress':'completed');if(t.y)w.push(t.y);note.textContent=w.length?'Showing '+w.join(', '):''}
+  cards.slice().sort(function(a,b){return order(a,b,t)}).forEach(function(c){grid.appendChild(c)});
+  if(list)rows.slice().sort(function(a,b){return order(a,b,t)}).forEach(function(r){list.appendChild(r)});
+  if(push){var q=new URLSearchParams();
+   if(t.t!=='all')q.set('type',t.t);if(t.p)q.set('place',t.p);if(t.s)q.set('status',t.s);if(t.y)q.set('year',t.y);if(t.o!=='new')q.set('sort',t.o);
+   var qs=q.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:''))}};
+ var read=function(){var q=new URLSearchParams(location.search);
+  var tp=q.get('type');if(tp)chipRow.forEach(function(c){var on=c.getAttribute('data-f')===tp;c.classList.toggle('on',on);c.setAttribute('aria-pressed',String(on))});
+  if(place&&q.get('place'))place.value=q.get('place');
+  if(status&&q.get('status'))status.value=q.get('status');
+  if(year&&q.get('year'))year.value=q.get('year');
+  if(sort&&q.get('sort'))sort.value=q.get('sort')};
+ chipRow.forEach(function(c){c.addEventListener('click',function(){chipRow.forEach(function(x){var on=x===c;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});apply(1)})});
+ [place,status,year,sort].forEach(function(s){if(s)s.addEventListener('change',function(){apply(1)})});
+ if(reset)reset.addEventListener('click',function(){chipRow.forEach(function(c){var on=c.getAttribute('data-f')==='all';c.classList.toggle('on',on);c.setAttribute('aria-pressed',String(on))});[place,status,year].forEach(function(s){if(s)s.value=''});if(sort)sort.value='new';apply(1)});
+ read();apply(0);
+}
 })();

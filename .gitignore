@@ -1,4 +1,5 @@
 dist/
+shot-*.png
 .DS_Store
 *.log
 .env

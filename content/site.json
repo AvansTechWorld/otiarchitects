@@ -1,19 +1,19 @@
 {
-  "name": "OTI Architects Ltd",
-  "short": "OTI Architects",
+  "name": "Oti Architects",
+  "short": "Oti Architects",
   "tagline": "Architects & Project Managers",
   "email": "otiarchitects@gmail.com",
   "phones": [
     {
-      "label": "7686 0928",
+      "label": "+675 7686 0928",
       "tel": "+67576860928"
     }
   ],
   "postal": "P.O. Box 4536, Boroko, NCD",
   "city": "Port Moresby",
   "foundedYear": 1996,
-  "url": "",
-  "base": "/",
+  "url": "https://avanstechworld.github.io/otiarchitects",
+  "base": "/otiarchitects/",
   "securityExpires": "2027-10-31",
   "hero": {
     "kicker": "Architecture · Design · Consultation · Project Management",
@@ -21,7 +21,7 @@
     "sub": "Nationally owned since 1996. Architectural design, consultation and project management for clients from home owners to mid-size commercial developments."
   },
   "about": [
-    "OTI Architects Ltd set foot in the industry on 8 February 1996, aiming to make an integral contribution to the development of Papua New Guinea and its growing building industry by delivering the needs of each client effectively and efficiently.",
+    "Oti Architects set foot in the industry on 8 February 1996, aiming to make an integral contribution to the development of Papua New Guinea and its growing building industry by delivering the needs of each client effectively and efficiently.",
     "The firm is 100% nationally owned and provides professional architectural advice and services, in association with a close network of building industry professionals. Work has been undertaken throughout the country, in major provincial centres and remote district areas."
   ],
   "aboutShort": [
@@ -37,12 +37,13 @@
   ],
   "facts": [
     {
-      "b": "Established 1996",
-      "s": "Based in Port Moresby"
+      "b": "30 years",
+      "s": "In practice since 1996",
+      "since": 1996
     },
     {
       "b": "40 years",
-      "s": "Experience of our Managing Director"
+      "s": "Experience, Managing Director"
     },
     {
       "b": "100% nationally owned",
@@ -100,5 +101,5 @@
   ],
   "formEndpoint": "",
   "formKey": "",
-  "workNote": "A selection from our portfolio. More projects are being added."
+  "workNote": "From the first commission in 1996 to the sites we are on today."
 }
