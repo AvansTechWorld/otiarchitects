@@ -1,0 +1,12 @@
+{
+  "_comment": "Client quotes and referees. Nothing is published until approved is true AND each item has a quote and a name. Never write or paraphrase a quote on the client's behalf.",
+  "approved": false,
+  "items": [
+    {
+      "quote": "",
+      "name": "",
+      "role": "",
+      "project": ""
+    }
+  ]
+}

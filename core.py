@@ -71,7 +71,7 @@ NAV = [('index.html', 'Home'), ('about.html', 'About'), ('services.html', 'Servi
        ('projects.html', 'Projects'), ('team.html', 'Team'), ('contact.html', 'Contact')]
 FOOT = [('about.html', 'About'), ('team.html', 'Team'), ('services.html', 'Services'),
         ('projects.html', 'Projects'), ('brief.html', 'Brief builder'), ('insights.html', 'Insights'),
-        ('capability.html', 'Capability statement'), ('brand.html', 'Brand guidelines')]
+        ('capability.html', 'Capability statement'), ('careers.html', 'Careers'), ('brand.html', 'Brand guidelines')]
 pages = []
 
 # ---------------------------------------------------------------- data helpers
@@ -341,9 +341,28 @@ def cta(R, h='Have a project in mind?',
         t='Send a short description of your project, its location and your timeline. We reply by phone or email.'):
     return (f'<div class="band"><div class="wrap"><h2>{h}</h2><p class="lead">{t}</p><div class="actions">'
             f'<a class="btn light" href="{R}contact.html#enquire" data-enqopen>Start a project</a>'
-            f'<a class="btn ghost" href="{R}brief.html">Build a short brief</a></div>'
-            '<p class="tok">Kam toktok wantaim mipela. <span>Come and talk with us.</span></p></div>'
+            f'<a class="btn ghost" href="{R}brief.html">Build a short brief</a></div></div>'
             '<div class="tapa" aria-hidden="true"></div></div>')
+
+
+def testimonials_html():
+    """Client quotes. Rendered only when content/testimonials.json is approved and holds a real quote."""
+    if not isinstance(testimonials, dict) or not testimonials.get('approved'):
+        return ''
+    items = [t for t in (testimonials.get('items') or [])
+             if isinstance(t, dict) and (t.get('quote') or '').strip() and (t.get('name') or '').strip()]
+    if not items:
+        return ''
+    cells = ''
+    for t in items:
+        who = E(t['name'].strip())
+        if (t.get('role') or '').strip(): who += ', ' + E(t['role'].strip())
+        if (t.get('project') or '').strip(): who += ' &middot; ' + E(t['project'].strip())
+        cells += (f'<figure class="quote"><blockquote>{E(t["quote"].strip())}</blockquote>'
+                  f'<figcaption>{who}</figcaption></figure>')
+    return ('<section class="sec"><div class="wrap"><h2>What clients say.</h2>'
+            '<p class="note">A quote appears here only after the client approves it.</p>'
+            f'<div class="quotes">{cells}</div></div></section>')
 
 
 def faq_section(R, limit=None):

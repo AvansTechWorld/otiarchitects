@@ -117,8 +117,7 @@ def home(R):
             f'<p class="kicker">Architects in {E(CITY)}, Papua New Guinea</p><h1>{E(h["title"])}</h1>'
             f'<p class="sub">{E(h["sub"])}</p><div class="actions">'
             f'<a class="btn" href="{R}contact.html#enquire"{ENQ}>Start a project</a>'
-            f'<a class="btn line" href="{R}projects.html">View projects</a></div>'
-            f'<p class="tok">Kam toktok wantaim mipela. <span>Come and talk with us.</span></p></div>'
+            f'<a class="btn line" href="{R}projects.html">View projects</a></div></div>'
             '<figure class="mark"><svg viewBox="0 0 640 400" role="img" aria-labelledby="mkt">'
             '<title id="mkt">The OTI Architects mark: a blue roof triangle and a navy disc in a white ring, '
             'on a base line</title><defs><clipPath id="tc"><polygon points="320,40 96,286 544,286"/></clipPath>'
@@ -143,7 +142,7 @@ def home(R):
             f'{gallery(R)}{places(R)}{map_section(R)}'
             f'<section class="sec"><div class="wrap"><p class="kicker">Clients</p>'
             f'<h2>Clients we have worked for.</h2>{clients_html(R)}</div></section>'
-            + faq_section(R, limit=5) + locations_html(R)
+            + testimonials_html() + faq_section(R, limit=5) + locations_html(R)
             + cta(R))
 
 
@@ -373,6 +372,36 @@ def tpage(R):
 page('team.html', f'Team | {NAME}', f'Meet the architects of {LEGAL}, {CITY}.', tpage, og='site')
 
 
+# ---------------------------------------------------------------- careers
+def careers_page(R):
+    c = load('careers')
+    places = c.get('places') or []
+    if places:
+        body = '<ul>' + ''.join(f'<li><strong>{E(p["title"])}</strong>'
+                                + (f' {E(p["text"])}' if p.get('text') else '') + '</li>' for p in places) + '</ul>'
+    else:
+        body = '<p class="lead">No attachment or graduate places are listed at this time.</p>'
+    send = ''.join(f'<li>{E(s)}</li>' for s in c.get('send', []))
+    return (crumb_ld(R, [('Careers', 'careers.html')])
+            + PH(R, 'Careers', 'Attachment and graduate places.',
+                 'For students and graduates who want to work on buildings in Papua New Guinea.',
+                 trail=[('Careers', None)])
+            + '<section class="sec"><div class="wrap prose">'
+            + '<h2>Current places</h2>' + body
+            + f'<p class="note">{E(c.get("note", ""))}</p>'
+            + '<h2>What to send</h2><ul>' + send + '</ul>'
+            + f'<p>Send your application to <a href="mailto:{EM}">{EM}</a>. Tell us the course, the dates you '
+              'need, and the kind of building you want to work on.</p>'
+            + f'<p class="note">Last reviewed {E(c.get("updated", ""))}. This page lists a place only after '
+              'OTI Architects has confirmed it.</p>'
+            + '</div></section>' + cta(R))
+
+
+page('careers.html', f'Careers and attachment | {NAME}',
+     f'Attachment and graduate places at {LEGAL} in {CITY}, and what to send with an application.',
+     careers_page, og='site')
+
+
 # ---------------------------------------------------------------- contact
 def cpage(R):
     ph_ = ' / '.join(f'<a href="tel:{p["tel"]}">{p["label"]}</a>' for p in site['phones'])
@@ -411,81 +440,63 @@ page('brief.html', f'Brief builder | {NAME}',
 
 
 # ---------------------------------------------------------------- insights
-INSIGHTS = [
-    ('choosing-an-architect', 'Choosing an architect in Papua New Guinea',
-     'What to ask, what to check, and how to compare two practices without comparing two guesses.',
-     ['Start with the registration.', 'The title "architect" is used only by people registered with the PNG Board of '
-      'Architects. Ask for the practice registration number and the architect\'s own number, then check them with the '
-      'Board. A company name is not a registration.',
-      'Ask what the fee covers.', 'Two practices can quote the same number and include different stages. Ask which of '
-      'the seven stages are in the fee, how many site visits are included, and what is charged as an extra. The answer '
-      'matters more than the total.',
-      'Look at drawings, not only photographs.', 'A finished building photograph shows what was built. Construction '
-      'drawings show what the practice can document, and documentation is where most site problems begin. Ask to see a '
-      'set of drawings for a project like yours.',
-      'Ask who will do the work.', 'In a small practice the principal may design the building and a graduate may draw '
-      'it. Ask who is on your project, how often they will visit the site, and who answers the phone when a builder has '
-      'a question.',
-      'Check how approvals are handled.', 'Approvals sit with authorities, not with architects. Ask how the practice '
-      'lodges drawings, who answers comments, and what happens when an approval is delayed. A clear answer now saves an '
-      'argument later.']),
-    ('approvals-in-ncd', 'Approvals in the National Capital District',
-     'The general path for planning and building approval in Port Moresby, and what usually holds a file up.',
-     ['Two approvals, not one.', 'Planning permission and building approval are separate decisions, often handled by '
-      'different desks. Planning looks at use, height, setbacks and access. Building approval looks at structure, fire '
-      'and services. One can be granted before the other is ready.',
-      'The drawings have to match the site.', 'Most comments come from a mismatch between the drawing and the site: a '
-      'boundary that moves, a drain that does not exist, or a setback measured from the wrong line. A measured survey '
-      'before design removes most of these comments.',
-      'Fees and forms change.', 'Application forms, fees and the list of supporting documents are set by the authority '
-      'and change from time to time. Confirm the current list with the authority before lodging. We check it for each '
-      'application rather than relying on an old list.',
-      'Answer comments in writing.', 'When comments come back, each one needs a written answer and, where relevant, a '
-      'revised drawing. Keeping that record makes the next approval on the same site easier and shows the client what '
-      'was agreed.']),
-    ('building-in-the-provinces', 'Building in the provinces',
-     'What changes when the site is a day\'s travel from Port Moresby, and how to plan for it.',
-     ['Travel is part of the programme.', 'A site visit to a provincial centre takes at least a day each way, and '
-      'sometimes a charter. Grouping visits around stages, and using photographs and video between visits, keeps the '
-      'number of trips and the cost down.',
-      'Materials arrive late.', 'Anything imported through Lae or Port Moresby has a lead time. Ordering early, and '
-      'designing with materials that are stocked locally, matters more than a clever detail that needs a specialist '
-      'part.',
-      'The wet season changes access.', 'Roads to remote sites can close for days. Programme the heavy work in the dry '
-      'months where you can, and keep an allowance in the contract for weather days. Do not treat the wet season as a '
-      'surprise.',
-      'Approvals run through different offices.', 'In the provinces, planning goes through the provincial physical '
-      'planning office and building approval through the local authority. Ask which office handles your site, and '
-      'confirm the current process with them before you lodge.',
-      'Supervision needs a local eye.', 'Distant supervision works when the builder sends a regular photographic record '
-      'and the practice visits at agreed hold points: footing, slab, frame and roof. Agree those hold points in the '
-      'contract, before work starts.']),
-]
+INSIGHTS = load('insights')
+INS_DATE = datetime.date.today()
+INS_LABEL = f'{INS_DATE:%b %Y}'
+INS_ISO = INS_DATE.isoformat()
+
+
+def insight_ld(a):
+    d = {"@context": "https://schema.org", "@type": "Article", "headline": a['title'],
+         "description": a['summary'], "datePublished": INS_ISO, "dateModified": INS_ISO,
+         "inLanguage": "en", "author": {"@type": "Organization", "name": LEGAL},
+         "publisher": {"@type": "Organization", "name": LEGAL}}
+    if URL: d['mainEntityOfPage'] = f'{URL}/insights/{a["slug"]}.html'
+    return '<script type="application/ld+json">' + json.dumps(d).replace('<', '\\u003c') + '</script>'
 
 
 def insights_page(R):
-    cards = ''.join(f'<article class="ins"><p class="kicker">{i + 1:02d}</p>'
-                    f'<h3><a href="{R}insights.html#{a}">{E(t)}</a></h3><p>{E(s)}</p>'
-                    f'<p><a class="link" href="{R}insights.html#{a}">Read the note</a></p></article>'
-                    for i, (a, t, s, _) in enumerate(INSIGHTS))
-    arts = ''
-    for a, t, s, paras in INSIGHTS:
-        body = ''
-        for k in range(0, len(paras), 2):
-            body += f'<h3>{E(paras[k])}</h3><p>{E(paras[k + 1])}</p>'
-        arts += (f'<article class="art" id="{a}"><h2>{E(t)}</h2><p class="lead">{E(s)}</p>{body}'
-                 '<p class="note">General practice for Papua New Guinea. It is not advice about a particular site. '
-                 'Ask us about your project.</p></article>')
+    cards = ''.join(
+        f'<article class="ins"><p class="kicker">{i + 1:02d} &middot; {INS_LABEL}</p>'
+        f'<h3><a href="{R}insights/{a["slug"]}.html">{E(a["title"])}</a></h3>'
+        f'<p>{E(a["summary"])}</p>'
+        f'<p><a class="link" href="{R}insights/{a["slug"]}.html">Read the note</a></p></article>'
+        for i, a in enumerate(INSIGHTS))
     return (seo_ld() + crumb_ld(R, [('Insights', 'insights.html')])
             + PH(R, 'Insights', 'Notes on building in PNG.',
                  'Three short notes from current practice: choosing an architect, approvals in the capital, and '
                  'building in the provinces.', trail=[('Insights', None)])
-            + f'<section class="sec"><div class="wrap"><div class="insg">{cards}</div></div></section>'
-            + f'<section class="sec tint"><div class="wrap prose arts">{arts}</div></section>' + cta(R))
+            + f'<section class="sec"><div class="wrap"><div class="insg">{cards}</div></div></section>' + cta(R))
+
+
+def insight_body(i):
+    def body(R):
+        a = INSIGHTS[i]
+        prev = INSIGHTS[i - 1]; nxt = INSIGHTS[(i + 1) % len(INSIGHTS)]
+        secs = ''.join(f'<h2>{E(s["h"])}</h2><p>{E(s["p"])}</p>' for s in a['sections'])
+        return (insight_ld(a) + crumb_ld(R, [('Insights', 'insights.html'),
+                                            (a['title'], f'insights/{a["slug"]}.html')])
+                + PH(R, f'Insights / {E(a["title"])}', E(a['title']), E(a['summary']),
+                     trail=[('Insights', 'insights.html'), (a['title'], None)])
+                + '<section class="sec"><div class="wrap prose arts"><article class="art">'
+                + f'<p class="meta"><span class="ref">Note {i + 1:02d}</span><span>Published {INS_LABEL}</span>'
+                  f'<span>Last reviewed {INS_LABEL}</span></p>'
+                + secs
+                + '<p class="note">General practice for Papua New Guinea. It is not advice about a particular '
+                  'site. Ask us about your project.</p></article>'
+                + f'<nav class="pn" aria-label="More notes">'
+                  f'<a class="link prv" href="{R}insights/{prev["slug"]}.html">Previous: {E(prev["title"])}</a>'
+                  f'<a class="link" href="{R}insights/{nxt["slug"]}.html">Next: {E(nxt["title"])}</a></nav>'
+                + '</div></section>' + cta(R))
+    return body
+
 
 page('insights.html', f'Insights | {NAME}',
      'Short notes from OTI Architects on choosing an architect, approvals in the National Capital District, and '
-     'building in the provinces.', insights_page, og='workers-mutual')
+     'building in the provinces.', insights_page)
+for _i, _a in enumerate(INSIGHTS):
+    page(f'insights/{_a["slug"]}.html', f'{_a["title"]} | {NAME}', _a['summary'],
+         insight_body(_i), cur='insights.html', og=f'insight-{_a["slug"]}', ogalt=_a['title'])
 
 
 # ---------------------------------------------------------------- capability
@@ -775,6 +786,19 @@ for root, _, fs in os.walk(DIST):
 js = sum(os.path.getsize(f'{DIST}/assets/js/{f}') for f in os.listdir(f'{DIST}/assets/js'))
 if js > 60 * 1024:
     errors.append(f'JavaScript is {js // 1024} KB, over the 60 KB budget')
+
+# shared blocks, one canonical, one share image, no placeholders
+PLACEHOLDERS = ('to be confirmed', 'tbd', 'lorem ipsum', 'xxx', 'todo')
+for p, s in htmls.items():
+    for marker, name in (('<a class="skip"', 'skip link'), ('<header class="top">', 'shared header'),
+                         ('<footer>', 'shared footer'), ('data-book', 'scoping-call trigger'),
+                         ('id="themeBtn"', 'display settings')):
+        if marker not in s: errors.append(f'{p}: missing {name} (use core.py, not a hand-written page)')
+    if URL:
+        if s.count('rel="canonical"') != 1: errors.append(f'{p}: needs exactly one canonical link')
+        if s.count('property="og:image"') != 1: errors.append(f'{p}: needs exactly one og:image')
+    for w in PLACEHOLDERS:
+        if w in s.lower(): errors.append(f'{p}: placeholder text "{w}"')
 
 for w in warnings: print('WARNING', w)
 if errors:

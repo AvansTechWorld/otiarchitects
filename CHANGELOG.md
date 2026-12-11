@@ -1,5 +1,56 @@
 # Changelog
 
+## v9 — one build, separate notes, hidden testimonials
+
+### Fixed
+- The three insight notes were sections of one URL (`insights.html#...`) and shared one social
+  image. Each note now has its own page under `insights/`, with its own 1200 x 630 share image,
+  Article schema, publish date, last-reviewed date, and previous / next links. The index links to
+  the pages, not to anchors.
+- The sheet index strip is now sticky and keeps the page gutters, so the first sheet is no longer
+  clipped at the window edge. The open sheet keeps its filled state.
+- The Tok Pisin line was removed from the home hero and from the closing block on every page, as
+  the brief asked. No Tok Pisin copy is published.
+- The build now fails when a page is missing the shared header, footer, skip link, display settings,
+  scoping-call trigger, or when it has more than one canonical or `og:image`, or contains known
+  placeholder text.
+
+### Improved
+- Insight copy moved to `content/insights.json`. A new note is a data entry, not an edit to
+  `build.py`.
+- The footer links the new careers page. The page lists no attachment or graduate places, because
+  none has been confirmed; it says so and gives the application steps.
+- `docs/style.md` and `README.md` now say that no Tok Pisin copy is published.
+
+### Added
+- `content/testimonials.json`: quote and referee structure with an `approved` guard. Nothing renders
+  until a real client quote is supplied and approved. No quote was written or paraphrased.
+- `careers.html` and `content/careers.json`, for students and graduates.
+- Article structured data and per-note share cards.
+
+### Pages after the migration
+
+Every page now renders its head, header, footer, settings and dialogs from `core.py`. Before this
+pass the old pages (`index`, `about`, `projects`, `contact`) carried their own header, footer and
+metadata; now none does, and the build check fails if one reappears.
+
+| Page | Before | After |
+| --- | --- | --- |
+| `index.html` | own header, raster logo, no canonical | shared blocks, SVG lockup, canonical and share card |
+| `about.html` | own header, `workers-mutual` card | shared blocks, own card, registrations stated once |
+| `services.html` | new build | shared blocks, sticky process, honest fee label |
+| `projects.html` | own header, old naming | shared blocks, data-driven names, filter URLs |
+| 12 project pages | new build | shared blocks, sticky sheet index, ranked related projects |
+| `team.html` | old shell | shared blocks, monogram for the director |
+| `contact.html` | own header, no real form | shared blocks, real `#enquire` form |
+| `brief.html` | new build | shared blocks, no self-link |
+| `insights.html` | one page, hash anchors | index page plus three note pages |
+| `capability.html` | old shell | shared blocks, print stylesheet, no contradiction |
+| `careers.html` | did not exist | new page, no invented places |
+| `brand.html` | new build | shared blocks, real SVG lockups |
+| `privacy.html`, `legal.html` | old shell | shared blocks, claims matched to what the site does |
+| `404.html` | old shell | shared blocks, useful links |
+
 ## v8 — audit-and-upgrade pass
 
 ### Fixed

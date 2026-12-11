@@ -4,7 +4,7 @@
 Run once (and again when a photo changes): python3 tools/make_images.py
 The output is committed, so the site build needs only the Python standard library.
 """
-import os, glob, math
+import os, glob, math, json, datetime
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -111,6 +111,27 @@ def og_cards(projects):
     card.save(f'{IMG}/og/site.jpg', 'JPEG', quality=86, optimize=True)
     return len(made) + 1
 
+def og_insight_cards():
+    """One text card per insight note, so each note has its own share image."""
+    data = json.load(open(ROOT + '/content/insights.json', encoding='utf-8'))
+    W, H = 1200, 630
+    label = datetime.date.today().strftime('%b %Y')
+    for a in data:
+        card = Image.new('RGB', (W, H), NAVY)
+        d = ImageDraw.Draw(card)
+        for i in range(40):
+            d.rectangle([0, i * 16, W, i * 16 + 1], fill=(24, 36, 112))
+        mark(d, 64, 56, 96, WHITE)
+        d.line([(64, H - 300), (170, H - 300)], fill=OCHRE, width=4)
+        f1 = font(52)
+        y = H - 240
+        for ln in wrap(d, a['title'], f1, W - 128)[:3]:
+            d.text((64, y), ln, font=f1, fill=WHITE); y += 60
+        d.text((64, y + 10), f'Insight \u00b7 {label}', font=font(24), fill=(201, 211, 236))
+        card.save(f'{IMG}/og/insight-{a["slug"]}.jpg', 'JPEG', quality=86, optimize=True, progressive=True)
+    return len(data)
+
+
 def icon(size, pad=0.0, bg=None):
     im = Image.new('RGBA', (size, size), bg or (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -143,9 +164,8 @@ def icons():
     big.save(f'{IMG}/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48), (256, 256)])
 
 if __name__ == '__main__':
-    import json
     projects = json.load(open(ROOT + '/content/projects.json', encoding='utf-8'))
     n = variants()
-    c = og_cards(projects)
+    c = og_cards(projects) + og_insight_cards()
     icons()
     print(f'OK: {n} image variants, {c} social cards, icons written to src/assets/images')

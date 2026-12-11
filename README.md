@@ -94,6 +94,27 @@ form service account exists.
 - `securityExpires` in `content/site.json` keeps `.well-known/security.txt` valid. Extend it yearly.
 - Approvals and fee text: general practice only. Re-read it once a year.
 
+## Add an insight note
+
+1. Open `content/insights.json`. Copy an entry, or edit the three there.
+2. Fill `slug`, `title`, `summary` and `sections` (each with `h` and `p`).
+3. Run `python3 tools/make_images.py` for a new share card, then `python3 build.py`.
+
+The build writes `insights/<slug>.html` with its own share image, Article schema and previous / next
+links. Publish and review dates are the build date. Do not change them by hand.
+
+## Add a testimonial
+
+Quotes stay hidden until you fill `content/testimonials.json`:
+
+```json
+{ "approved": true,
+  "items": [ { "quote": "...", "name": "...", "role": "...", "project": "..." } ] }
+```
+
+Use the client's exact words and keep their written permission on file. An empty or unapproved file
+renders nothing. Referee contacts are not published on the site; they go with each tender response.
+
 ## Client to confirm
 
 Nothing below was changed silently. Send this list with the site for approval.
@@ -115,10 +136,14 @@ Nothing below was changed silently. Send this list with the site for approval.
    design architect, not to the firm. Keep or remove?
 8. **Registration numbers.** C17-007 (practice) and 044 (Alama Oti) are printed. Confirm they are
    current.
-9. **Tok Pisin.** Only the existing line `Kam toktok wantaim mipela.` is published. A full English /
-   Tok Pisin toggle needs Tok Pisin copy reviewed by a speaker before it goes live.
+9. **Tok Pisin.** The line `Kam toktok wantaim mipela.` was removed, as the brief asked. No Tok Pisin
+   copy is published. A full English / Tok Pisin toggle needs copy reviewed by a speaker.
 10. **Fee ranges.** No ranges are published. If OTI wants indicative ranges, fill `content/fees.json`
     and set `"published": true`.
+11. **Careers page.** It lists no attachment or graduate places. Confirm the wording, the application
+    address (the general email), and whether a place should be listed.
+12. **Insight notes.** Three notes are published with the build date as the publish and review date.
+    Confirm the wording before launch, or supply notes written by the firm.
 
 ## Not built, and why
 
@@ -128,7 +153,7 @@ Nothing below was changed silently. Send this list with the site for approval.
 | Drawing / photo toggle | No drawings were supplied, and drawings of client buildings may be confidential. |
 | Hotspot notes on photographs | The pins are built and read `hotspots` from the project file, but no notes have been written or approved. |
 | Before / after slider | No paired before and after images exist. |
-| Testimonials and referees | No approved quotes. Inventing or paraphrasing a client quote is not acceptable. |
+| Testimonials and referees | The structure and the build guard exist, but no quote is approved. Nothing renders until `content/testimonials.json` has `"approved": true` and a real quote. Inventing or paraphrasing a client quote is not acceptable. |
 | Individually sized AVIF images | The build produces JPEG and WebP at three widths. AVIF needs an encoder that is not in the build; add `avifenc` and extend `tools/make_images.py` if wanted. |
 | Self-hosted WOFF2 fonts | No licensed font files. The two faces are system fonts: nothing to download, no layout shift, no third-party request. |
 | Service worker for offline pages | The site installs from the web manifest, but pages are not cached offline. A stale cache on a content-managed site causes wrong facts to be shown. |

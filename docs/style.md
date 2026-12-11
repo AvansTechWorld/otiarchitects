@@ -50,5 +50,5 @@ Use only these three:
 
 ## Tok Pisin
 
-- Existing line: `Kam toktok wantaim mipela.` with an English gloss.
+- No Tok Pisin copy is published. The one existing line was removed at the client's request.
 - New Tok Pisin copy is marked **for client review** in the changelog and is not published until a Tok Pisin speaker confirms it.
