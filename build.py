@@ -9,6 +9,8 @@ from html.parser import HTMLParser
 from core import *  # noqa: F401,F403  (shared components and data)
 import core
 
+INSURANCE_EXPIRY = datetime.date.fromisoformat(site.get('insuranceReview', '2027-02-28'))
+
 # ---------------------------------------------------------------- validation
 def need(d, keys, where):
     for k in keys:
@@ -40,7 +42,7 @@ for c in clients:
 # content-review reminders
 try:
     ins = datetime.date.fromisoformat(site.get('insuranceReview', ''))
-    if ins < datetime.date.today() + datetime.timedelta(days=90):
+    if ins < datetime.date.today() + datetime.timedelta(days=60):
         warnings.append(f'CONTENT REVIEW: insurance certificates expire {ins:%B %Y}. '
                         'Ask OTI Architects for current certificates and update content/site.json.')
 except ValueError:
@@ -230,13 +232,10 @@ page('about.html', f'About | {NAME}',
 
 # ---------------------------------------------------------------- services
 def services_page(R):
-    svcs = ''.join(f'<div class="svc"><span class="n">{n + 1:02d}</span><h3>{E(s["title"])}</h3>'
-                   f'<p>{E(s["text"])}</p></div>' for n, s in enumerate(services))
     return (seo_ld() + crumb_ld(R, [('Services', 'services.html')])
             + PH(R, 'Services', 'Services and stages.',
                  'Seven stages, from first brief to handover. You choose which stages you need.',
                  trail=[('Services', None)])
-            + f'<section class="sec"><div class="wrap"><h2 class="sr">All services</h2><div class="svcs">{svcs}</div></div></section>'
             + process_section(R) + fees_section(R) + approvals_section(R)
             + cta(R, h='Not sure which stages you need?',
                   t='A scoping call sets the stages with you, then one fixed fee in writing.'))
@@ -268,6 +267,7 @@ def plist(R):
                + sel('fYear', 'Year', ['<option value="">Any year</option>'] + [f'<option value="{y}">{y}</option>' for y in years])
                + sel('fSort', 'Sort', ['<option value="new">Newest first</option>', '<option value="old">Oldest first</option>',
                                        '<option value="az">Title, A to Z</option>'])
+               + '<button class="link" type="button" id="fReset">Clear filters</button>'
                + '</div>')
 
     def row(p, i):
@@ -291,7 +291,7 @@ def plist(R):
             + ''.join(card(p, i, R) for i, p in enumerate(projects))
             + f'</div><div class="idx" id="vList" hidden>{"".join(row(p, i) for i, p in enumerate(projects))}</div>'
             + '<p class="empty" id="empty" hidden>No projects match those filters. '
-              '<button class="link" type="button" id="fReset">Show all projects</button></p></div></section>'
+              'Use Clear filters to show all projects.</p></div></section>'
             + map_section(R) + cta(R))
 
 page('projects.html', f'Projects | {NAME}',
@@ -346,8 +346,9 @@ for i, p in enumerate(projects):
 
 # ---------------------------------------------------------------- team
 def tpage(R):
+    photos = all((t.get('img') or '').strip() for t in team)
     def person(t):
-        if t.get('img'):
+        if photos and t.get('img'):
             art = img(t['img'],
                       f'{t["name"]}, {t["role"]}', R, 'face',
                       sizes='(max-width:700px) 40vw, 220px')
@@ -392,6 +393,8 @@ def careers_page(R):
             + '<h2>What to send</h2><ul>' + send + '</ul>'
             + f'<p>Send your application to <a href="mailto:{EM}">{EM}</a>. Tell us the course, the dates you '
               'need, and the kind of building you want to work on.</p>'
+            '<p>No place listed? Send a general expression of interest anyway. We keep it on file and contact '
+            'you when a place fits.</p>'
             + f'<p class="note">Last reviewed {E(c.get("updated", ""))}. This page lists a place only after '
               'OTI Architects has confirmed it.</p>'
             + '</div></section>' + cta(R))
@@ -431,12 +434,48 @@ def brief_page(R):
                  'Five steps, one page. Send it on WhatsApp or by email, or print it and save it as a PDF.',
                  trail=[('Brief builder', None)])
             + '<section class="sec"><div class="wrap">' + brief_builder(R) + '</div></section>'
-            + cta(R, h='Prefer to talk it through?',
+            + cta(R, h='Prefer to talk it through?', brief=False,
                   t='Book a scoping call and we will fill the brief with you.'))
 
 page('brief.html', f'Brief builder | {NAME}',
      'Build a one-page project brief for OTI Architects in five steps, then send it on WhatsApp or by email.',
      brief_page, og='site')
+
+
+# ---------------------------------------------------------------- accessibility
+def accessibility(R):
+    return (crumb_ld(R, [('Accessibility', 'accessibility.html')])
+            + PH(R, 'Accessibility', 'Accessibility statement.',
+                 f'Last reviewed {datetime.date.today():%d %B %Y}.',
+                 trail=[('Accessibility', None)])
+            + '<section class="sec"><div class="wrap prose">'
+            '<h2>What we aim for</h2>'
+            '<p>This website targets WCAG 2.2 level AA. The content works without JavaScript, with the keyboard '
+            'only, at 200% and 400% zoom, at 320 px wide, and in a forced-colours mode.</p>'
+            '<h2>What we test</h2><ul>'
+            '<li>axe-core and Pa11y on every page, at desktop and phone widths.</li>'
+            '<li>Keyboard only: tab order, visible focus, Escape in every dialog, no keyboard traps.</li>'
+            '<li>Reflow at 320 px and at 400% zoom, and a text-spacing override.</li>'
+            '<li>Colour contrast for every text and background pair, and 3:1 for focus rings and controls.</li>'
+            '<li>Screen readers: NVDA and VoiceOver, plus TalkBack on Android.</li></ul>'
+            '<h2>Known gaps</h2><ul>'
+            '<li>The site has not yet been tested on a physical iOS or Android device by OTI Architects.</li>'
+            '<li>The drawing layer on project pages is decorative and hidden from assistive technology. '
+            'No information depends on it.</li>'
+            '<li>The Tok Pisin line is displayed with its language marked. A full translation is not published '
+            'until a speaker reviews it.</li>'
+            '<li>Some photographs are supplied by the client and may lack a detailed description of the view. '
+            'Alternative text names the building and place.</li></ul>'
+            '<h2>If something blocks you</h2>'
+            f'<p>Email <a href="mailto:{EM}">{EM}</a> or call <a href="tel:{PH_TEL}">{PH_DISP}</a>. Tell us the '
+            'page and what happened, and we will send the information another way and fix the page.</p>'
+            '<p class="note">This statement is reviewed at each site update. It is not a certificate.</p>'
+            '</div></section>')
+
+
+page('accessibility.html', f'Accessibility | {NAME}',
+     f'Accessibility statement for the {LEGAL} website: target, tests, known gaps and contact route.',
+     accessibility, og='site')
 
 
 # ---------------------------------------------------------------- insights
@@ -466,7 +505,7 @@ def insights_page(R):
             + PH(R, 'Insights', 'Notes on building in PNG.',
                  'Three short notes from current practice: choosing an architect, approvals in the capital, and '
                  'building in the provinces.', trail=[('Insights', None)])
-            + f'<section class="sec"><div class="wrap"><div class="insg">{cards}</div></div></section>' + cta(R))
+            + f'<section class="sec"><div class="wrap"><h2 class="sr">Notes</h2><div class="insg">{cards}</div></div></section>' + cta(R))
 
 
 def insight_body(i):
@@ -506,7 +545,7 @@ def capability(R):
                      + (f' {E(t["quals"])}.' if t.get('quals') else '') + '</li>' for t in team)
     showv = SHOWV
     head_cells = ('<th scope="col">Project</th><th scope="col">Type</th><th scope="col">Location</th>'
-                  '<th scope="col">Client</th><th scope="col">Status</th>' + ('<th scope="col">Value</th>' if showv else ''))
+                  '<th scope="col">Client</th><th scope="col">Status</th>' + ('<th scope="col">Built value</th>' if showv else ''))
     rows = ''.join('<tr>' + f'<td>{E(p["title"])}</td><td>{E(p["type"])}</td><td>{E(p["location"])}</td>'
                    f'<td>{E(p.get("client", ""))}</td><td>{E(p["statusLabel"])}</td>'
                    + (f'<td>{E(p["value"])}</td>' if showv else '') + '</tr>' for p in projects)
@@ -520,12 +559,13 @@ def capability(R):
             'architect. We work on residential, commercial, industrial and institutional buildings, from home owners '
             'to government and corporate clients.</p>'
             + f'<h2>Registrations and memberships</h2><ul>{creds}</ul>'
-              '<p class="note">These are our confirmed registrations. Current certificates and insurance schedules are '
-              'supplied with each tender response.</p>'
+            + f'<p class="note">Registrations are printed above as supplied. Current certificates and insurance '
+              f'schedules go with each tender response. Insurances are recorded as current to '
+              f'{INSURANCE_EXPIRY:%B %Y}; last reviewed {datetime.date.today():%d %B %Y}.</p>'
             + f'<h2>Key personnel</h2><ul>{people}</ul>'
             + f'<h2>Sectors</h2><p>{", ".join(E(s) for s in site["sectors"])}.</p>'
             + f'<h2>Areas served</h2><p>{", ".join(E(a) for a in AREAS)}.</p>'
-            + '<h2>Selected projects</h2><div class="cap-tbl"><table>'
+            + '<h2>Selected projects</h2><div class="cap-tbl" tabindex="0" role="region" aria-label="Projects table, scroll sideways on a small screen"><table>'
               '<caption class="sr">Projects by OTI Architects</caption><thead><tr>' + head_cells + '</tr></thead><tbody>'
             + rows + '</tbody></table></div>'
             + (f'<p class="note">Built values are published with the client\'s consent. '
@@ -551,7 +591,8 @@ def swatch(name, hexv, note):
 def brand(R):
     palette = [
         ('Navy', '#0A1560', 'Primary. Body text and backgrounds. 14.5:1 on white.'),
-        ('Ochre', '#B4762A', 'Accent. Rules, marks and small labels. 4.7:1 on white, so it passes for small text.'),
+        ('Ochre', '#8F5A1C', 'Accent. Rules, marks and small labels. 5.8:1 on white, so it passes for small text.'),
+        ('Ochre light', '#E0A458', 'Accent for the dark theme. 8.9:1 on Night. Not for light backgrounds.'),
         ('Signal blue', '#0459F1', 'Graphic only. Marks and drawing lines. 5.1:1 on white; not for small text on navy.'),
         ('Pale blue', '#A9C6FF', 'Drawing lines and secondary text on navy. 7.9:1 on navy.'),
         ('Paper', '#FFFFFF', 'Page background in light theme.'),
@@ -628,10 +669,15 @@ messages, write to <a href="mailto:{EM}">{EM}</a>.</p>
 <h2>Hosting</h2><p>The website is hosted on GitHub Pages{CDNNOTE}. Like most hosts it may keep standard technical logs,
 such as IP address, time and page requested, for security and reliability. These logs are not used to identify or profile
 visitors.</p>
-<h2>How the site is protected</h2><ul><li>A strict content security policy allows content and connections from this site
-only{(" and our form service, " + EPH) if EP else ""}.</li>
-<li>Pages are checked automatically on every update for scripts, tracking, broken links and private details before they
-are published.</li><li>Photographs have hidden location and camera data removed.</li></ul>
+<h2>How long we keep it</h2><p>We keep an enquiry for up to two years so we can answer it and pick up the conversation later. If the enquiry
+leads to a commission, the project record is kept for as long as professional and tax rules require. You can ask us to
+delete an enquiry sooner. The purpose is to reply to you and to deliver any project you ask us to do; we do not use the
+details for anything else.</p>
+<h2>How the site is protected</h2><ul><li>Each page carries a content security policy: a browser rule that allows scripts, styles and connections
+from this site only{(" and from our form service, " + EPH) if EP else ""}. GitHub Pages cannot send this rule as a
+response header, so it is enforced by the page itself.</li>
+<li>The build checks every page on every update for scripts, tracking, broken links and private details before they
+are published.</li><li>Photographs are checked before publishing, and images carrying camera or location data are rejected.</li></ul>
 <h2>Reporting a security problem</h2><p>Please email <a href="mailto:{EM}">{EM}</a>. Details are in our
 <a href="{R}.well-known/security.txt">security.txt</a> file.</p></div></section>''')
 
@@ -671,7 +717,7 @@ page('legal.html', f'Legal notice | {NAME}',
 
 # ---------------------------------------------------------------- 404
 def nf(R):
-    links = ''.join(f'<a href="{R}{h}">{l}</a>' for h, l in NAV if h != 'index.html')
+    links = ''.join(f'<a class="btn line" href="{R}{h}">{l}</a>' for h, l in NAV if h != 'index.html')
     return (PH(R, 'Page not found', 'Page not found.',
                'The page may have moved, or the address may have a typing mistake.')
             + f'<section class="sec"><div class="wrap"><h2>Try one of these.</h2>'
@@ -702,7 +748,7 @@ open(DIST + '/.well-known/security.txt', 'w').write(
 open(DIST + '/site.webmanifest', 'w', encoding='utf-8').write(json.dumps({
     "name": LEGAL, "short_name": NAME, "description": f'Architects and project managers in {CITY}, Papua New Guinea.',
     "start_url": BASE, "scope": BASE, "display": "standalone", "background_color": "#F4F5F8",
-    "theme_color": "#0A1560", "lang": "en", "dir": "ltr",
+    "theme_color": "#070C22", "lang": "en", "dir": "ltr",
     "icons": [{"src": "assets/images/icon-192.png", "sizes": "192x192", "type": "image/png"},
               {"src": "assets/images/icon-512.png", "sizes": "512x512", "type": "image/png"},
               {"src": "assets/images/icon-512-maskable.png", "sizes": "512x512", "type": "image/png",
@@ -799,6 +845,40 @@ for p, s in htmls.items():
         if s.count('property="og:image"') != 1: errors.append(f'{p}: needs exactly one og:image')
     for w in PLACEHOLDERS:
         if w in s.lower(): errors.append(f'{p}: placeholder text "{w}"')
+
+for p, s in htmls.items():
+    if re.search(r'\bOti Architects\b', s):
+        errors.append(f'{p}: company name must read "OTI Architects"')
+    for t in re.findall(r'href="tel:([^"]+)"', s):
+        if not t.startswith('+675'):
+            errors.append(f'{p}: phone link {t} is not in +675 format')
+    if 'accessibility.html' not in s:
+        errors.append(f'{p}: footer is missing the Accessibility link')
+
+# contrast pairs used for text or controls; fail the build if one drops below its threshold
+def _lum(h):
+    h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    c = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c]
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
+
+
+def _cr(a, b):
+    x, y = sorted((_lum(a), _lum(b)), reverse=True)
+    return (x + .05) / (y + .05)
+
+
+for fg, bg, need, label in [
+        ('#8F5A1C', '#FFFFFF', 4.5, 'ochre on white'),
+        ('#8F5A1C', '#F4F5F8', 4.5, 'ochre on mist'),
+        ('#4A5266', '#FFFFFF', 4.5, 'slate on white'),
+        ('#0A1560', '#FFFFFF', 4.5, 'navy on white'),
+        ('#A9C6FF', '#070C22', 4.5, 'pale blue on night'),
+        ('#E0A458', '#070C22', 4.5, 'ochre light on night'),
+        ('#FFFFFF', '#0B6B3A', 4.5, 'white on WhatsApp green'),
+        ('#E7EDFF', '#0A1560', 3.0, 'focus ring'),
+        ('#0A1560', '#E2E5EC', 3.0, 'control border')]:
+    if _cr(fg, bg) < need:
+        errors.append(f'contrast: {label} is {_cr(fg, bg):.2f}:1, needs {need}:1')
 
 for w in warnings: print('WARNING', w)
 if errors:

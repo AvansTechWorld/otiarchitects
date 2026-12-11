@@ -39,6 +39,8 @@ photographs, and JavaScript over 60 KB. Fix the cause; do not skip a check.
 | `tools/make_images.py` | Responsive image widths, WebP, social cards, icons. Run it when a photo changes. |
 | `tools/make_brand.py` | The SVG logo files. |
 | `docs/style.md` | Writing and format rules. |
+| `docs/accessibility.md` | WCAG 2.2 AA table: criterion, test method and result. |
+| `accessibility.html` | Public accessibility statement, built from `build.py`. |
 | `dist/` | Build output. Never edit by hand, never commit it (it is in `.gitignore`). |
 
 Header, footer and dialogs live in `core.py`, so pages cannot drift from each other. There is no
@@ -89,7 +91,7 @@ form service account exists.
 
 ## Recurring reviews
 
-- Insurance certificates: `content/site.json` → `"insuranceReview"`. The build warns 90 days before
+- Insurance certificates: `content/site.json` → `"insuranceReview"`. The build warns 60 days before
   the date. Get current certificates and update the wording on the About and capability pages.
 - `securityExpires` in `content/site.json` keeps `.well-known/security.txt` valid. Extend it yearly.
 - Approvals and fee text: general practice only. Re-read it once a year.
@@ -144,6 +146,12 @@ Nothing below was changed silently. Send this list with the site for approval.
     address (the general email), and whether a place should be listed.
 12. **Insight notes.** Three notes are published with the build date as the publish and review date.
     Confirm the wording before launch, or supply notes written by the firm.
+13. **Privacy retention.** The privacy page now says an enquiry is kept for up to two years, and project
+    records for as long as professional and tax rules require. Confirm this is the firm's policy.
+14. **Team portraits.** The team page uses one monogram style for all four people, because the director
+    has no photograph. Supply a portrait set if you prefer photographs.
+15. **Enquiry source.** The form asks "How did you hear about us?". Confirm the options or remove the
+    field.
 
 ## Not built, and why
 

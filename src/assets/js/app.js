@@ -125,14 +125,14 @@ if(!rm&&$('.hero')){['wheel','keydown','pointerdown','touchstart'].forEach(funct
 /* page transitions */
 if(!rm){W.addEventListener('pageshow',function(e){if(e.persisted)r.classList.remove('go')});
  d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');
-  if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button||a.target||a.hasAttribute('data-enquire')||a.hasAttribute('data-wa')||a.hasAttribute('data-map')||a.hasAttribute('download'))return;
+  if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button||a.target||a.hasAttribute('data-enquire')||a.hasAttribute('data-enqopen')||a.hasAttribute('data-wa')||a.hasAttribute('data-map')||a.hasAttribute('download'))return;
   var u=new URL(a.href,location.href);if(u.origin!==location.origin||u.protocol==='mailto:'||u.protocol==='tel:')return;
   if(u.pathname===location.pathname&&u.hash)return;if(u.href===location.href)return;
   e.preventDefault();r.classList.add('go');setTimeout(function(){location.href=u.href},320)})}
 /* headlines rise word by word; section lines draw as they enter */
 var io=W.IntersectionObserver&&new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.35});
 $$('.hero h1,.ph h1,main h2:not(.sr),.band blockquote').forEach(function(el){
- if(!rm&&!el.querySelector('a,svg,img')){var t=el.textContent.trim().split(/\s+/);el.setAttribute('aria-label',t.join(' '));el.textContent='';
+ if(!rm&&!el.querySelector('a,svg,img')){var t=el.textContent.trim().split(/\s+/);if(el.tagName!=='BLOCKQUOTE')el.setAttribute('aria-label',t.join(' '));el.textContent='';
   t.forEach(function(w,i){var s=d.createElement('span'),q=d.createElement('i');s.className='hw';s.setAttribute('aria-hidden','true');q.textContent=w;q.style.setProperty('--i',i);s.appendChild(q);el.appendChild(s);el.appendChild(d.createTextNode(' '))})}
  if(io)io.observe(el);else el.classList.add('in')});
 /* scroll-linked: hero drift, image parallax, services line */
@@ -287,7 +287,7 @@ if(bk){
  var bf=$('#bookForm'),bmsg=$('#bookMsg'),F=function(n){return bf&&bf.elements[n]},V=function(n){return (F(n)&&F(n).value||'').trim()};
  var say=function(t,err){if(!bmsg)return;bmsg.textContent=t||'';bmsg.className='msg'+(err?' err':'')};
  var closeB=function(){if(typeof bk.close==='function')bk.close();else bk.removeAttribute('open');d.documentElement.classList.remove('lock')};
- var openB=function(){var nm=$('#nav');if(nm)nm.classList.remove('open');if(typeof bk.showModal==='function'){if(!bk.open)bk.showModal()}else bk.setAttribute('open','');d.documentElement.classList.add('lock');setTimeout(function(){if(F('name'))F('name').focus()},30)};
+ var openB=function(){var nm=$('#nav');if(nm)nm.classList.remove('open');if(typeof W.otiMemFill==='function')W.otiMemFill(bk);if(typeof bk.showModal==='function'){if(!bk.open)bk.showModal()}else bk.setAttribute('open','');d.documentElement.classList.add('lock');setTimeout(function(){if(F('name'))F('name').focus()},30)};
  $$('[data-book]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openB()})});
  bk.addEventListener('close',function(){d.documentElement.classList.remove('lock')});
  bk.addEventListener('click',function(e){if(e.target===bk)closeB()});
@@ -389,11 +389,26 @@ $$('.pins .pin').forEach(function(g){
  g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}});
 });
 
+/* ---- one in-memory contact store: name and phone are typed once per visit ---- */
+var mem={name:'',phone:''};
+function memFill(root){
+ if(!root)return;
+ var n=root.querySelector('input[name=name][type=text]'),p=root.querySelector('input[name=phone]');
+ if(n&&!n.value&&mem.name)n.value=mem.name;
+ if(p&&!p.value&&mem.phone)p.value=mem.phone;
+}
+W.otiMemFill=memFill;
+d.addEventListener('input',function(e){var el=e.target;
+ if(!el||!el.name)return;
+ if(el.name==='name'&&el.type==='text')mem.name=el.value.trim();
+ if(el.name==='phone')mem.phone=el.value.trim();
+});
+
 /* ---- dialogs: focus trap, Esc, scroll lock, return focus ---- */
 var lastFocus=null;
 function focusables(dl){return $$('a[href],button:not([disabled]),input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])',dl).filter(function(el){return el.offsetParent!==null||el===d.activeElement})}
 function openModal(dl,first){
- if(!dl)return;lastFocus=d.activeElement;
+ if(!dl)return;lastFocus=d.activeElement;memFill(dl);
  if(typeof dl.showModal==='function'){if(!dl.open)dl.showModal()}else dl.setAttribute('open','');
  r.classList.add('lock');
  setTimeout(function(){var f=first||focusables(dl)[0];if(f)f.focus()},40);
@@ -413,9 +428,14 @@ $$('dialog').forEach(function(dl){
 /* ---- enquiry form: dialog and contact page share one handler ---- */
 function enqText(f){
  var v=function(n){var el=f.elements[n];return el?(el.type==='checkbox'?(el.checked?'yes':'no'):(el.value||'').trim()):''};
- return ['Hello OTI Architects,','','My name: '+v('name'),'Phone: '+v('phone'),'Email: '+v('email'),
-  'Project type: '+v('type'),'Location: '+v('location'),'Budget range: '+v('budget'),'Target start: '+v('start'),'',
-  'About the project:',v('details'),'','Consent to reply: '+v('consent')].join('\r\n');
+ var L=['Hello OTI Architects,'];var add=function(k,val){if(val)L.push(k+': '+val)};
+ add('My name',v('name'));add('Phone',v('phone'));add('Email',v('email'));
+ add('Project type',v('type'));add('Location',v('location'));add('Budget range',v('budget'));
+ add('Target start',v('start'));
+ if(v('details'))L.push('','About the project:',v('details'));
+ add('How I heard about you',v('source'));
+ L.push('','Consent to reply: '+v('consent'));
+ return L.join('\r\n');
 }
 function enqSubject(f){var n=f.elements.name;return 'Project enquiry'+(n&&n.value.trim()?' from '+n.value.trim():'')}
 function bindEnq(f){
@@ -447,10 +467,10 @@ function bindEnq(f){
  })});
  f.addEventListener('submit',function(e){
   e.preventDefault();if(!check())return;
-  if(!ep){say('This site has no form service connected, so nothing was sent. Use WhatsApp or email below.',true);return}
+  if(!ep){say('Choose a send method below: WhatsApp, Gmail, Outlook, your email app, or copy.',true);return}
   if(f.elements.website&&f.elements.website.value){done();return}
   var btn=$('button[type=submit]',f);if(btn)btn.disabled=true;say('Sending...');
-  var data={name:V('name'),phone:V('phone'),email:V('email'),project_type:V('type'),location:V('location'),budget:V('budget'),start:V('start'),message:V('details'),consent:V('consent'),subject:enqSubject(f)};
+  var data={name:V('name'),phone:V('phone'),email:V('email'),project_type:V('type'),location:V('location'),budget:V('budget'),start:V('start'),source:V('source'),message:V('details'),consent:V('consent'),subject:enqSubject(f)};
   if(key)data.access_key=key;
   fetch(ep,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
    .then(function(res){return res.json().catch(function(){return {}}).then(function(j){if(res.ok&&j.success!==false&&j.ok!==false)done();else throw 0})})
@@ -505,6 +525,7 @@ if(bf){
    if(!n){sayB('WhatsApp is not set up on this copy of the site. Please use email.',true);return}
    W.open('https://wa.me/'+n+'?text='+q(t),'_blank','noopener');sayB('WhatsApp is opening. Press send there to finish.')}
   else if(w==='email'){location.href='mailto:'+bf.getAttribute('data-email')+'?subject='+q('Project brief')+'&body='+q(t);sayB('Your email app is opening. Press send there to finish.')}
+  else if(w==='clear'){bf.reset();paint();sayB('The brief is cleared. Start again when you are ready.');var f=bf.elements.what;if(f)f.focus()}
   else{copy(t,function(){sayB('Brief copied. Paste it into WhatsApp or an email.')},function(){sayB('Copy was blocked. Select the text above and copy it.',true)})}
  })});
 }

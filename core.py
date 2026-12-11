@@ -50,8 +50,7 @@ MAIL = f'mailto:{EM}?subject={MAIL_SUB}&body={MAIL_BODY}'
 
 
 def wa_text():
-    return (f'Hello {NAME}, I found your website and would like to discuss a project. '
-            'My name is , the project is in , and I would like to start .')
+    return f'Hello {NAME}, I found your website and would like to discuss a project.'
 
 
 WA_NUM = re.sub(r'[^0-9]', '', site.get('whatsapp') or '')
@@ -67,11 +66,18 @@ FORMNOTE = (f'If you use the enquiry form, the details you type are sent over a 
             'The enquiry form on this site does not send anything by itself. It prepares a message that you send '
             'from WhatsApp, from your own email service (Gmail, Outlook or your email app), or copy and paste anywhere.')
 
-NAV = [('index.html', 'Home'), ('about.html', 'About'), ('services.html', 'Services'),
-       ('projects.html', 'Projects'), ('team.html', 'Team'), ('contact.html', 'Contact')]
-FOOT = [('about.html', 'About'), ('team.html', 'Team'), ('services.html', 'Services'),
-        ('projects.html', 'Projects'), ('brief.html', 'Brief builder'), ('insights.html', 'Insights'),
-        ('capability.html', 'Capability statement'), ('careers.html', 'Careers'), ('brand.html', 'Brand guidelines')]
+NAV = [('projects.html', 'Projects'), ('services.html', 'Services'), ('about.html', 'About'),
+       ('insights.html', 'Insights'), ('contact.html', 'Contact')]
+FOOT = [
+    ('Company', [('about.html', 'About'), ('team.html', 'Team'), ('careers.html', 'Careers'),
+                 ('contact.html', 'Contact')]),
+    ('Work', [('projects.html', 'Projects'), ('capability.html', 'Capability statement'),
+              ('brand.html', 'Brand guidelines')]),
+    ('Resources', [('brief.html', 'Brief builder'), ('insights.html', 'Insights'),
+                   ('services.html', 'Services')]),
+    ('Legal', [('privacy.html', 'Privacy and security'), ('legal.html', 'Legal notice'),
+               ('accessibility.html', 'Accessibility')]),
+]
 pages = []
 
 # ---------------------------------------------------------------- data helpers
@@ -199,34 +205,38 @@ def header(R, cur):
             f'aria-label="Close menu">Close</button>{nav}'
             f'<div class="nav-cta">{cta}</div></nav>'
             f'<div class="hdr-cta"><a class="hdr-tel" href="tel:{PH_TEL}">Call {PH_DISP}</a>{cta}</div>'
+            '<details class="disp" id="disp"><summary>Display</summary><div class="dispin">'
+            '<button class="set" type="button" id="themeBtn" aria-pressed="false">Dark theme</button>'
+            '<button class="set" type="button" id="lbBtn" aria-pressed="false">Low bandwidth</button>'
+            '<button class="set mt" type="button" aria-pressed="false">Pause animation</button>'
+            '</div></details>'
             '<button id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>'
             '</div></header><main id="main">')
 
 
 def footer(R):
     ph = ''.join(f'<a href="tel:{p["tel"]}">{p["label"]}</a>' for p in site['phones'])
-    fn = ''.join(f'<a href="{R}{h}">{l}</a>' for h, l in FOOT)
+    groups = ''.join(
+        f'<nav class="fn" aria-label="{E(g)}"><p class="fh">{E(g)}</p>'
+        + ''.join(f'<a href="{R}{h}">{l}</a>' for h, l in links) + '</nav>'
+        for g, links in FOOT)
     wa = (f'<a href="{WA}" target="_blank" rel="noopener" data-wa="{E(WA)}">WhatsApp</a>' if WA else '')
     return (f'</main><footer><div class="wrap bw wm" aria-hidden="true"><div class="bigword">OTI</div></div>'
             f'<div class="wrap fg"><div class="fbrand">{lockup(light=True)}'
             f'<p>Nationally owned architects and project managers, {E(CITY)}, Papua New Guinea. '
             f'Founded {FOUNDED}.</p></div>'
-            f'<div class="fn"><p class="fh">Pages</p>{fn}</div>'
             f'<div class="fc"><p class="fh">Contact</p><a href="{MAIL}"{ENQ}>{EM}</a>{ph}'
-            f'<p>{E(site["postal"])}</p><p class="hours">{E(HOURS)}</p>{wa}</div></div>'
-            f'<div class="wrap fset"><div class="setg" role="group" aria-label="Display settings">'
-            '<button class="set" type="button" id="themeBtn" aria-pressed="false">Dark theme</button>'
-            '<button class="set" type="button" id="lbBtn" aria-pressed="false">Low bandwidth</button>'
-            '<button class="mt set" type="button" aria-pressed="false">Pause animation</button></div>'
-            f'<div class="fl"><button class="btt" type="button" id="toTop">Back to top</button>'
-            f'<span>&copy; {YEAR} {E(LEGAL)}</span><a href="{R}privacy.html">Privacy and security</a>'
-            f'<a href="{R}legal.html">Legal notice</a><a href="{R}capability.html">Capability statement</a>'
-            '</div></div></footer>' + dialogs(R) + '<div class="curtain" aria-hidden="true"></div>'
+            f'<p>{E(site["postal"])}</p><p class="hours">{E(HOURS)}</p>{wa}</div>'
+            f'{groups}</div>'
+            f'<div class="wrap fset"><div class="fl"><button class="btt" type="button" id="toTop">Back to top</button>'
+            f'<span>&copy; {YEAR} {E(LEGAL)}</span>'
+            f'</div></div></footer>'             + dialogs(R) + '<div class="curtain" aria-hidden="true"></div>'
+            + '<aside class="quick" aria-label="Contact shortcuts">'
             + (f'<a class="wa-fab" href="{WA}" target="_blank" rel="noopener" data-wa="{E(WA)}" '
                f'aria-label="Chat on WhatsApp">WhatsApp</a>' if WA else '')
             + f'<nav class="dock" aria-label="Quick contact"><a href="tel:{PH_TEL}">Call</a>'
             f'<a href="{MAIL}"{ENQ}>Email</a>' + (f'<a href="{WA}" target="_blank" rel="noopener">WhatsApp</a>' if WA else '')
-            + '</nav><script src="' + R + 'assets/js/app.js" defer></script></body></html>')
+            + '</nav></aside><script src="' + R + 'assets/js/app.js" defer></script></body></html>')
 
 
 # ---------------------------------------------------------------- enquiry form
@@ -234,6 +244,8 @@ PROJ_TYPES = ['Residential', 'Commercial', 'Industrial', 'Institutional', 'Not s
 BUDGETS = ['Not sure yet', 'Under PGK 500,000', 'PGK 500,000 to 2 million',
            'PGK 2 million to 5 million', 'Over PGK 5 million']
 STARTS = ['As soon as possible', 'In the next 3 months', 'In 3 to 6 months', 'In 6 to 12 months', 'Just planning']
+SOURCES = ['Choose one (optional)', 'Search engine', 'Referral from someone I know', 'Social media',
+           'Tender or notice board', 'Existing client or past project', 'Saw a building on site', 'Other']
 
 
 def enquiry_fields(p, R):
@@ -242,7 +254,7 @@ def enquiry_fields(p, R):
                 f'<select id="{p}-{i}" name="{name}">' + ''.join(f'<option>{E(o)}</option>' for o in opts) + '</select></div>')
     return ('<div class="g2">'
             f'<div class="f"><label for="{p}-name">Your name</label><input id="{p}-name" name="name" type="text" '
-            'autocomplete="name" required></div>'
+            f'autocomplete="name" aria-describedby="{p}Msg" required></div>'
             f'<div class="f"><label for="{p}-phone">Phone</label><input id="{p}-phone" name="phone" type="tel" '
             'autocomplete="tel" inputmode="tel" placeholder="+675"></div></div>'
             '<div class="g2">'
@@ -254,14 +266,18 @@ def enquiry_fields(p, R):
             '<div class="g2">' + sel('budget', 'Budget range', 'budget', BUDGETS)
             + sel('start', 'Target start', 'start', STARTS) + '</div>'
             f'<div class="f"><label for="{p}-det">About the project</label><textarea id="{p}-det" name="details" '
-            'required placeholder="What do you want to build, roughly how big, and when do you want to start?"></textarea></div>'
+            f'aria-describedby="{p}Msg" required placeholder="What do you want to build, roughly how big, and when do you want to start?"></textarea></div>'
+            f'<div class="f"><label for="{p}-src">How did you hear about us? <span class="opt">(optional)</span></label>'
+            f'<select id="{p}-src" name="source">' + ''.join(f'<option>{E(o)}</option>' for o in SOURCES) + '</select></div>'
             f'<div class="f chk"><label for="{p}-ok"><input id="{p}-ok" name="consent" type="checkbox" required> '
             'I agree that OTI Architects may use these details to reply to this enquiry. '
             f'<a href="{R}privacy.html">Privacy</a>.</label></div>'
             '<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" '
             'tabindex="-1" autocomplete="off"></label></div>'
             '<p class="how">Required: your name, a phone number or an email address, a few words about the project, '
-            'and your consent.</p>')
+            'and your consent.</p>'
+            '<p class="how">I would rather talk first? <button class="link" type="button" data-book>Book a '
+            'scoping call</button></p>')
 
 
 def enquiry_form(p, R, inline=False):
@@ -274,13 +290,14 @@ def enquiry_form(p, R, inline=False):
         send = (f'<button class="btn" type="submit" id="{p}Send">Send enquiry</button>'
                 f'<details class="alt"><summary>Prefer WhatsApp or your own email?</summary>{ways}</details>')
     else:
-        send = ('<p class="how">This site has no form service connected yet, so nothing is sent from this page. '
-                'Choose one of these and the message is filled in for you.</p>' + ways)
+        send = ('<p class="how">Choose how to send this. The message is filled in for you, and you send it '
+                'yourself from WhatsApp or your email.</p>' + ways)
     return (f'<form class="enq-form" id="{p}Form" data-enq data-email="{E(EM)}" data-endpoint="{E(EP)}" '
             f'data-key="{E(KEY)}" data-wa="{E(WA)}" novalidate>'
             f'<div id="{p}Body">{enquiry_fields(p, R)}{send}</div>'
             f'<p id="{p}Msg" class="msg" role="status" aria-live="polite"></p>'
-            f'<div id="{p}Done" hidden><h3>Thank you.</h3><p>We have your enquiry and will reply by phone or email.</p>'
+            f'<div id="{p}Done" hidden><h3>Thank you. Your enquiry is with us.</h3><p>We will reply by phone or email. '
+            'If you need an answer sooner, call {PH_DISP}.</p>'
             f'<button class="btn" type="button" data-enq-again>Send another</button></div></form>')
 
 
@@ -337,11 +354,13 @@ def PH(R, crumb, h1, lead, trail=None):
     return f'<div class="ph"><div class="wrap">{c}<h1>{h1}</h1><p class="lead">{lead}</p></div></div>'
 
 
-def cta(R, h='Have a project in mind?',
+def cta(R, h='Have a project in mind?', brief=True,
         t='Send a short description of your project, its location and your timeline. We reply by phone or email.'):
+    second = (f'<a class="btn ghost" href="{R}brief.html">Build a short brief</a>' if brief else
+              f'<a class="btn ghost" href="{R}services.html">How the stages run</a>')
     return (f'<div class="band"><div class="wrap"><h2>{h}</h2><p class="lead">{t}</p><div class="actions">'
             f'<a class="btn light" href="{R}contact.html#enquire" data-enqopen>Start a project</a>'
-            f'<a class="btn ghost" href="{R}brief.html">Build a short brief</a></div></div>'
+            f'{second}</div></div>'
             '<div class="tapa" aria-hidden="true"></div></div>')
 
 
@@ -450,9 +469,7 @@ def annotations(p, R):
                                        for x in (60, 250, 500, 750, 940)) + '</g>'
            '<g class="ag dim"><path class="al" pathLength="1" d="M60 512H940M60 498v28M940 498v28"/></g>'
            '<g class="na"><circle cx="900" cy="80" r="30"/><path d="M900 46V114M900 46l-10 18M900 46l10 18"/>'
-           '<text x="900" y="140">N</text></g>'
-           '<g class="lm"><path class="al" pathLength="1" d="M300 140H420"/><path class="lm2" d="M300 128v24"/>'
-           '<text x="428" y="146">Level 00.00</text></g></svg>')
+           '<text x="900" y="140">N</text></g></svg>')
     lab = ('<div class="ann-lab" aria-hidden="true">'
            + ''.join(f'<span class="anc">{E(t)}</span>' for t in labels) + '</div>') if labels else ''
     pins = ''
@@ -465,16 +482,15 @@ def annotations(p, R):
             for n, h in enumerate(hot, start=1))
         pins = (f'<svg class="pins" viewBox="0 0 1000 560" aria-label="Notes on this photograph">{cells}</svg>'
                 '<p class="pin-note" role="status" aria-live="polite"></p>')
-    return (f'<div class="sheets" aria-hidden="true">{lay}{lab}</div>'
-            '<p class="ann-note">Drawing layer: site grid, level mark and north point. Not to scale.</p>' + pins)
+    return f'<div class="sheets" aria-hidden="true">{lay}{lab}</div>' + pins
 
 
 def title_block(p, i):
     """Drawing title block. Checked-by appears only when the client confirmed a checker."""
     yr = pyear(p)
     cells = [('Project', p['title']), ('Sheet', f'P-{i + 1:02d} of {len(projects):02d}'),
-             ('Drawn by', 'OTI Architects'), ('Date', ('Dec ' + str(YEAR)) if not yr else str(yr)),
              ('Status', p['statusLabel'])]
+    if yr: cells.append(('Year', str(yr)))
     if p.get('checkedBy'): cells.append(('Checked', p['checkedBy']))
     if p.get('coords'): cells.append(('Coordinates', p['coords']))
     body = ''.join(f'<div><small>{E(k)}</small><b>{E(v)}</b></div>' for k, v in cells)
@@ -506,10 +522,12 @@ def sheet_strip(cur, R):
     tiles = ''.join(
         f'<a class="sh{" on" if q["slug"] == cur["slug"] else ""}" href="{R}projects/{q["slug"]}.html"'
         + (' aria-current="page"' if q['slug'] == cur['slug'] else '')
-        + f' title="{E(q["title"])}"><span>{n + 1:02d}</span><i>{E(q["type"][:3].upper())}</i></a>'
+        + f' aria-label="{E(q["title"])}, {E(q["type"])} project, {E(q["location"])}">'
+        f'<span>{n + 1:02d}</span><i>{E(q["type"][:3].upper())}</i></a>'
         for n, q in enumerate(projects))
     return ('<nav class="sheetstrip" aria-label="Project sheets"><p class="sslab">Sheet index</p>'
-            f'<div class="ss">{tiles}</div></nav>')
+            f'<div class="ss">{tiles}</div>'
+            '<p class="ssleg">INS Institutional · COM Commercial · RES Residential · IND Industrial</p></nav>')
 
 
 def related(p, n=3):
@@ -563,7 +581,7 @@ def map_section(R):
                  f' aria-label="{name}: {done} completed, {live} in progress. Filter the portfolio">'
                  f'<circle cx="{x}" cy="{y}" r="9"/><circle class="ring" cx="{x}" cy="{y}" r="16"/>'
                  f'<text x="{x + 18}" y="{y + 5}">{name}</text></a>')
-    svg = ('<svg class="pngmap" viewBox="0 0 620 420" role="img" aria-labelledby="mapT">'
+    svg = ('<svg class="pngmap" viewBox="0 0 620 420" role="group" aria-labelledby="mapT">'
            '<title id="mapT">Outline map of Papua New Guinea with pins for Port Moresby, Lae and Daru</title>'
            '<g class="mgrid" aria-hidden="true">'
            + ''.join(f'<path d="M{x} 20V400"/>' for x in (155, 310, 465))
@@ -604,9 +622,11 @@ PROCESS = [
 
 def process_section(R):
     rows = ''
+    stext = {s['title']: s['text'] for s in services}
     for n, (t, client, oti, decide) in enumerate(PROCESS, start=1):
         rows += (f'<li class="pstep"><div class="pnum"><span>{n:02d}</span></div><div class="pbody">'
-                 f'<h3>{E(t)}</h3><dl><div><dt>You provide</dt><dd>{E(client)}</dd></div>'
+                 f'<h3>{E(t)}</h3><p class="pdesc">{E(stext.get(t, ""))}</p>'
+                 f'<dl><div><dt>You provide</dt><dd>{E(client)}</dd></div>'
                  f'<div><dt>We deliver</dt><dd>{E(oti)}</dd></div>'
                  f'<div><dt>Decision point</dt><dd>{E(decide)}</dd></div></dl></div></li>')
     return ('<section class="sec" id="process"><div class="wrap"><p class="kicker">How a commission runs</p>'
@@ -682,10 +702,11 @@ def brief_builder(R):
             + ''.join(f'<option>{E(s)}</option>' for s in STARTS) + '</select></div>'
             '<div class="g2"><div class="f"><label for="br-name">Your name</label><input id="br-name" name="name" type="text" autocomplete="name"></div>'
             '<div class="f"><label for="br-phone">Phone or email</label><input id="br-phone" name="phone" type="text" autocomplete="tel"></div></div></fieldset>'
-            '</div><div class="bout"><h3>Your brief</h3><pre id="briefOut" tabindex="0">Fill the five steps and your brief appears here.</pre>'
+            '</div><h2 class="sr">The brief builder</h2><div class="bout"><h3>Your brief</h3><pre id="briefOut" tabindex="0" role="region" aria-label="Your brief" aria-live="polite" aria-atomic="true">Fill the five steps and your brief appears here.</pre>'
             '<p class="note">Send it on WhatsApp or by email. To print it or save it as a PDF, use your browser\u2019s '
             'Print command (Ctrl+P, or Command+P on a Mac) and choose Save as PDF. This page does not print by itself.</p>'
             '<div class="ways"><button class="btn out" type="button" data-brief="wa">Send on WhatsApp</button>'
             '<button class="btn out" type="button" data-brief="email">Send by email</button>'
-            '<button class="btn out" type="button" data-brief="copy">Copy brief</button></div>'
+            '<button class="btn out" type="button" data-brief="copy">Copy brief</button>'
+            '<button class="btn out" type="button" data-brief="clear">Clear the brief</button></div>'
             '<p id="briefMsg" class="msg" role="status" aria-live="polite"></p></div></form></div>')

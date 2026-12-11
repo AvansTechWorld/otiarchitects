@@ -18,7 +18,7 @@
   "securityExpires": "2027-10-31",
   "insuranceReview": "2027-02-28",
   "showValues": true,
-  "accent": "#B4762A",
+  "accent": "#8F5A1C",
   "hero": {
     "kicker": "Architecture · Design · Consultation · Project Management",
     "title": "Architects and project managers for Papua New Guinea.",
@@ -41,13 +41,12 @@
   ],
   "facts": [
     {
-      "b": "30 years",
-      "s": "In practice since 1996",
-      "since": 1996
+      "b": "Founded 1996",
+      "s": "Independent and PNG-run"
     },
     {
-      "b": "40 years",
-      "s": "Experience, Managing Director"
+      "b": "40 years of practice",
+      "s": "Managing Director"
     },
     {
       "b": "100% nationally owned",
