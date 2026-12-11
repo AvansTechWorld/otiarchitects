@@ -365,7 +365,7 @@ if(mq&&mq.addEventListener)mq.addEventListener('change',paintTheme);
 if(tb)tb.addEventListener('click',function(){var next=isDark()?'light':'dark';r.setAttribute('data-theme',next);store('oti-theme',next);paintTheme()});
 
 /* ---- low bandwidth: smaller images, no drawing animation; remembered ---- */
-var lbBtn=$('#lbBtn'),lbOn=store('oti-lb')==='1';
+var lbBtn=$('#lbBtn'),lbOn=store('oti-lb')==='1'||(!store('oti-lb')&&W.matchMedia&&W.matchMedia('(prefers-reduced-data: reduce)').matches);
 function applyLB(on){
  r.classList.toggle('lb',on);
  if(lbBtn)lbBtn.setAttribute('aria-pressed',String(on));
@@ -428,7 +428,7 @@ $$('dialog').forEach(function(dl){
 /* ---- enquiry form: dialog and contact page share one handler ---- */
 function enqText(f){
  var v=function(n){var el=f.elements[n];return el?(el.type==='checkbox'?(el.checked?'yes':'no'):(el.value||'').trim()):''};
- var L=['Hello OTI Architects,'];var add=function(k,val){if(val)L.push(k+': '+val)};
+ var L=['Hello Oti Architects,'];var add=function(k,val){if(val)L.push(k+': '+val)};
  add('My name',v('name'));add('Phone',v('phone'));add('Email',v('email'));
  add('Project type',v('type'));add('Location',v('location'));add('Budget range',v('budget'));
  add('Target start',v('start'));
@@ -506,9 +506,14 @@ $$('[data-copy]').forEach(function(btn){btn.addEventListener('click',function(){
 var bf=$('#briefForm');
 if(bf){
  var out=$('#briefOut'),bmsg=$('#briefMsg'),sayB=function(t,err){if(!bmsg)return;bmsg.textContent=t||'';bmsg.className='msg'+(err?' err':'')};
+ var fields=$$('fieldset',bf),prog=$('#briefProg'),stepTxt=$('#briefStep'),cur=0;
+ function setStep(i){cur=Math.max(0,Math.min(fields.length-1,i));if(prog)prog.value=cur+1;if(stepTxt)stepTxt.textContent='Step '+(cur+1)+' of '+fields.length}
+ setStep(0);
+ bf.addEventListener('focusin',function(e){var fs=e.target.closest&&e.target.closest('fieldset');var i=fields.indexOf(fs);if(i>=0)setStep(i)});
+ $$('[data-bstep]',bf).forEach(function(b){b.addEventListener('click',function(){var n=b.getAttribute('data-bstep')==='next'?cur+1:cur-1;setStep(n);var fs=fields[cur];if(fs){var f=fs.querySelector('input,select,textarea,button');if(f)f.focus()}})});
  var V=function(n){var el=bf.elements[n];return el?(el.value||'').trim():''};
  function text(){
-  var lines=['PROJECT BRIEF','Prepared for OTI Architects','',
+  var lines=['PROJECT BRIEF','Prepared for Oti Architects','',
    '1. What: '+(V('what')||'not given')+(V('desc')?': '+V('desc'):''),
    '2. Site: '+(V('loc')||'not given')+(V('site')?' ('+V('site')+')':''),
    '3. Size: '+(V('size')?V('size')+' m2':'not given'),
@@ -528,5 +533,12 @@ if(bf){
   else if(w==='clear'){bf.reset();paint();sayB('The brief is cleared. Start again when you are ready.');var f=bf.elements.what;if(f)f.focus()}
   else{copy(t,function(){sayB('Brief copied. Paste it into WhatsApp or an email.')},function(){sayB('Copy was blocked. Select the text above and copy it.',true)})}
  })});
+}
+/* ---------- offline shell ---------- */
+if('serviceWorker' in navigator){
+ window.addEventListener('load',function(){
+  var sc=document.querySelector('script[src$="app.js"]');
+  var base=sc?sc.getAttribute('src').replace(/assets\/js\/app\.js.*$/,''):'';
+  navigator.serviceWorker.register(base+'sw.js').catch(function(){})});
 }
 })();

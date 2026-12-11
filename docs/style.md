@@ -1,4 +1,4 @@
-# OTI Architects style guide
+# Oti Architects style guide
 
 One page. Follow it for every edit to `content/*.json` and every page in `build.py`.
 
@@ -13,7 +13,8 @@ One page. Follow it for every edit to `content/*.json` and every page in `build.
 
 - Sentence case for body copy, headings, buttons and labels.
 - Title case for proper nouns and project names: `Western Province National Court House`, `Workers Mutual Centre`, `Lae Biscuit Co. Factory, Lae`.
-- Company: `OTI Architects` in display text, `OTI Architects Ltd` in the legal name, copyright line and formal documents. Never `OTI architects` or `Oti Architects Ltd`.
+- Company: `Oti Architects` in display text. Never `OTI`, `Oti architects` or `OTI Architects`.
+- `Oti Architects Ltd` is the legal entity. It appears only on the legal notice, privacy, capability statement and copyright line. The build fails if it appears on any other page.
 
 ## Numbers and units
 

@@ -70,8 +70,8 @@ def og_cards(projects):
     W, H = 1200, 630
     made = []
     jobs = [(p['image'], p['title'], p['type'] + ' · ' + p['location']) for p in projects]
-    jobs.append(('lae-central.jpg', 'Architects and project managers for Papua New Guinea.', 'OTI Architects · Port Moresby'))
-    jobs.append(('workers-mutual.jpg', 'Projects across Papua New Guinea since 1996.', 'OTI Architects · Port Moresby'))
+    jobs.append(('lae-central.jpg', 'Architects and project managers for Papua New Guinea.', 'Oti Architects · Port Moresby'))
+    jobs.append(('workers-mutual.jpg', 'Projects across Papua New Guinea since 1996.', 'Oti Architects · Port Moresby'))
     for src, title, sub in jobs:
         im = Image.open(f'{IMG}/{src}').convert('RGB')
         # cover crop
@@ -105,7 +105,7 @@ def og_cards(projects):
     for i in range(40):
         d.rectangle([0, i * 16, W, i * 16 + 1], fill=(255, 255, 255, 6))
     mark(d, 64, 70, 120, WHITE)
-    d.text((64, H - 200), 'OTI Architects', font=font(64), fill=WHITE)
+    d.text((64, H - 200), 'Oti Architects', font=font(64), fill=WHITE)
     d.text((64, H - 118), 'Architects & Project Managers · Port Moresby, Papua New Guinea', font=font(26), fill=(201, 211, 236))
     d.line([(64, H - 240), (170, H - 240)], fill=OCHRE, width=4)
     card.save(f'{IMG}/og/site.jpg', 'JPEG', quality=86, optimize=True)

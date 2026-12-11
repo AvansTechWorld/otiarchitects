@@ -10,7 +10,8 @@
     "value": "PGK 10.0m",
     "image": "court-house.jpg",
     "alt": "Western Province National Court House in Daru, Western Province",
-    "featured": true
+    "featured": true,
+    "valueConsent": false
   },
   {
     "slug": "chen-you",
@@ -23,7 +24,8 @@
     "value": "PGK 5.0m",
     "image": "chen-you.jpg",
     "alt": "Chen You Commercial Development, retail and warehouse buildings at 9-Mile, Port Moresby",
-    "featured": false
+    "featured": false,
+    "valueConsent": false
   },
   {
     "slug": "aquatic",
@@ -36,7 +38,8 @@
     "value": "PGK 3.0m",
     "image": "aquatic.jpg",
     "alt": "Koroboro Aquatic Centre in Boroko, Port Moresby",
-    "featured": true
+    "featured": true,
+    "valueConsent": false
   },
   {
     "slug": "daru-residence",
@@ -49,7 +52,8 @@
     "value": "PGK 2.0m",
     "image": "daru-residence.jpg",
     "alt": "Daru Judge's Residence in Daru, Western Province",
-    "featured": false
+    "featured": false,
+    "valueConsent": false
   },
   {
     "slug": "biscuit-lae",
@@ -62,7 +66,8 @@
     "value": "PGK 65.0m",
     "image": "biscuit-lae.jpg",
     "alt": "Lae Biscuit Co. factory on Independence Drive, Lae",
-    "featured": true
+    "featured": true,
+    "valueConsent": false
   },
   {
     "slug": "koroboro-admin",
@@ -75,7 +80,8 @@
     "value": "PGK 10.0m",
     "image": "koroboro-admin.jpg",
     "alt": "Koroboro Administration Office at Korobosea, Port Moresby",
-    "featured": false
+    "featured": false,
+    "valueConsent": false
   },
   {
     "slug": "lupari",
@@ -88,7 +94,8 @@
     "value": "PGK 10.0m",
     "image": "lupari.jpg",
     "alt": "Residential units at Paga Hill, Port Moresby, built for Issac Lupari",
-    "featured": false
+    "featured": false,
+    "valueConsent": false
   },
   {
     "slug": "sao-gabi",
@@ -101,7 +108,8 @@
     "value": "PGK 5.2m",
     "image": "sao-gabi.jpg",
     "alt": "Residential units at Korobosea, Port Moresby, built for Judge Sao Gabi",
-    "featured": false
+    "featured": false,
+    "valueConsent": false
   },
   {
     "slug": "workers-mutual",
@@ -114,7 +122,8 @@
     "value": "PGK 8.0m",
     "image": "workers-mutual.jpg",
     "alt": "Workers Mutual Centre on the Gordons industrial strip, Port Moresby",
-    "featured": true
+    "featured": true,
+    "valueConsent": false
   },
   {
     "slug": "rumana",
@@ -127,7 +136,8 @@
     "value": "PGK 10.0m",
     "image": "rumana.jpg",
     "alt": "Mutual Rumana Office Complex at Gordons, Port Moresby",
-    "featured": false
+    "featured": false,
+    "valueConsent": false
   },
   {
     "slug": "blue-chips",
@@ -140,7 +150,8 @@
     "value": "PGK 5.0m",
     "image": "blue-chips.jpg",
     "alt": "Blue Chips Office Complex at Waigani, Port Moresby",
-    "featured": false
+    "featured": false,
+    "valueConsent": false
   },
   {
     "slug": "biscuit-pom",
@@ -153,6 +164,7 @@
     "value": "PGK 3.0m",
     "image": "biscuit-pom.jpg",
     "alt": "Lae Biscuit Co. factory at Gerehu, Port Moresby",
-    "featured": false
+    "featured": false,
+    "valueConsent": false
   }
 ]

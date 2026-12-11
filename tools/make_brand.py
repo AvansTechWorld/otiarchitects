@@ -7,7 +7,10 @@ Output: src/assets/images/logo.svg, logo-light.svg, logo-mono.svg, logo-mark.svg
 The mark is three shapes: a roof triangle, a ring node on a broken base line, and a disc.
 """
 import os
-from PIL import Image, ImageDraw
+try:
+    from PIL import Image, ImageDraw
+except ImportError:  # the SVG lockups do not need Pillow; the PNG icons do
+    Image = ImageDraw = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'src', 'assets', 'images')
@@ -34,9 +37,9 @@ def mark(tri='#0459F1', line='#0A1560', disc='#000191', halo='#FFFFFF', stroke='
 def wordmark(x, main, sub, fill, subfill):
     return (
         f'<text x="{x}" y="196" font-family="{SERIF}" font-weight="700" font-size="112" '
-        f'letter-spacing="2" fill="{fill}">OTI ARCHITECTS</text>'
+        f'letter-spacing="1" fill="{fill}">Oti Architects</text>'
         f'<text x="{x}" y="252" font-family="{SANS}" font-weight="600" font-size="34" '
-        f'letter-spacing="10" fill="{subfill}">ARCHITECTS &amp; PROJECT MANAGERS</text>'
+        f'letter-spacing="7" fill="{subfill}">Architects &amp; Project Managers</text>'
     )
 
 
@@ -54,7 +57,7 @@ def write(name, text):
 
 
 # 1. primary lockup, for light backgrounds
-write('logo.svg', svg(1560, mark() + wordmark(700, 'OTI ARCHITECTS', '', '#0A1560', '#46506F'),
+write('logo.svg', svg(1560, mark() + wordmark(700, '', '', '#0A1560', '#46506F'),
                       'Oti Architects logo'))
 # 2. reversed lockup, for dark backgrounds
 write('logo-light.svg', svg(1560, mark(tri='#A9C6FF', line='#FFFFFF', disc='#FFFFFF', halo='#0A1560', stroke='#FFFFFF')
@@ -71,9 +74,9 @@ write('logo-stacked.svg',
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" role="img" aria-label="Oti Architects logo, stacked">'
       + mark()
       + '<text x="320" y="470" text-anchor="middle" font-family="' + SERIF + '" font-weight="700" font-size="64" '
-        'letter-spacing="2" fill="#0A1560">OTI ARCHITECTS</text>'
+        'letter-spacing="1" fill="#0A1560">Oti Architects</text>'
       + '<text x="320" y="516" text-anchor="middle" font-family="' + SANS + '" font-weight="600" font-size="22" '
-        'letter-spacing="6" fill="#46506F">ARCHITECTS &amp; PROJECT MANAGERS</text></svg>\n')
+        'letter-spacing="4" fill="#46506F">Architects &amp; Project Managers</text></svg>\n')
 
 # 6. favicon, a small mark that stays readable at 16 px
 write('favicon.svg',
@@ -113,6 +116,9 @@ def icon(px, pad_ratio=0.10, rounded=True):
     return img
 
 
-icon(180, 0.12).save(os.path.join(OUT, 'apple-touch-icon.png'))
-icon(32, 0.08).save(os.path.join(OUT, 'favicon.png'))
-print('wrote apple-touch-icon.png, favicon.png')
+if Image:
+    icon(180, 0.12).save(os.path.join(OUT, 'apple-touch-icon.png'))
+    icon(32, 0.08).save(os.path.join(OUT, 'favicon.png'))
+    print('wrote apple-touch-icon.png, favicon.png')
+else:
+    print('Pillow is not installed: SVG lockups written, PNG icons kept as they are')

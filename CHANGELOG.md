@@ -1,5 +1,35 @@
 # Changelog
 
+## v11 — Oti Architects name, lockups, offline page, consent-gated values
+
+### Fixed
+- Company name is **Oti Architects** in every page, alt text, meta tag, JSON file, schema block,
+  mailto and WhatsApp message. No `OTI` remains. The build now fails on `OTI` in any built page,
+  JSON or SVG, so the old form cannot return.
+- `Oti Architects Ltd` appears only on the legal notice, privacy and capability pages. The build
+  fails if the legal name appears anywhere else.
+- All 12 project values are hidden until that client gives written consent. Each record has
+  `valueConsent`; the project sheet, capability table, drawing annotation and schema follow it.
+- The brief builder now has a real `<progress>` bar, a live "Step n of 5" line and Back / Next
+  buttons that move focus to the next fieldset.
+- The offline page is real and reachable: `offline.html` builds, and `sw.js` caches only that page
+  and the files it needs. The content security policy allows it with `worker-src 'self'`.
+- Low bandwidth also follows the browser's `prefers-reduced-data` setting on first load.
+
+### Changed
+- Logo lockups are title case, "Oti Architects" with the line "Architects & Project Managers", in
+  four files: primary, reversed, mono and stacked. The brand page shows the real SVG files with
+  download links, and the contrast ratios on that page are computed at build time.
+- `content/nav.json` is the single source for the header and grouped footer navigation.
+- README and the style guide now cover the name rule, legal-name rule, nav file, consent flags and
+  the offline shell.
+
+### Client to confirm
+- Logo wordmark in title case ("Oti Architects").
+- Written consent for each project value before `valueConsent` is set to true.
+- Form endpoint key (Web3Forms or Formspree) for the enquiry form.
+- Legal name "Oti Architects Ltd" on the legal, privacy and capability pages.
+
 ## v10 — navigation, display menu, statement and data integrity
 
 ### Fixed
@@ -17,7 +47,7 @@
   and leaves out empty ones.
 - Sheet-index links now have `aria-label` with the full project name, type and place, plus a visible
   legend for INS / COM / RES / IND. The name was only a `title` tooltip before.
-- Project sheets no longer repeat `Drawn by OTI Architects`, `Level 00.00`, the build date as a
+- Project sheets no longer repeat `Drawn by Oti Architects`, `Level 00.00`, the build date as a
   project date, or the same drawing-layer note on all 12 sheets. The title block now shows Project,
   Sheet, Status, and Year only when the year is known.
 - Capability table: the value column is labelled **Built value**, not an unexplained "Value". The
@@ -29,7 +59,8 @@
   service description for each stage.
 - The Start a project dialog no longer says the site has no form service and that nothing is sent.
   It offers the send methods as a normal choice, with a confirmation that says what happens next.
-- The brief builder has a **Clear the brief** action and a labelled live region for its output.
+- The brief builder has a **Clear the brief** action and a labelled live region for its output,
+  plus a progress bar and Back / Next buttons.
 - The portfolio has a visible **Clear filters** action, not only one inside the empty state.
 - `prefers-reduced-motion`, `prefers-color-scheme` and the saved theme are honoured on first load.
   Scroll padding now clears the mobile contact bar as well as the header.
@@ -124,7 +155,7 @@ metadata; now none does, and the build check fails if one reappears.
 ## v8 — audit-and-upgrade pass
 
 ### Fixed
-- Company name standardised: **OTI Architects** in display text, **OTI Architects Ltd** in the legal
+- Company name standardised: **Oti Architects** in display text, **Oti Architects Ltd** in the legal
   name, copyright and legal page. Page titles, schema and the footer no longer mix the two.
 - One logo system: inline SVG lockups in the header and footer on every page. The raster
   `logo.png` / `logo-light.png` are no longer used in the page furniture. New `logo-stacked.svg`,
@@ -181,7 +212,7 @@ metadata; now none does, and the build check fails if one reappears.
 - **Clickable sheet index** on every project page.
 - **Outline map of Papua New Guinea** with pins for Port Moresby, Lae and Daru. Pins filter the
   portfolio and show completed and in-progress counts. Drawn from public country geometry, no tiles.
-- **Process timeline** for the seven services: what the client provides, what OTI delivers, the
+- **Process timeline** for the seven services: what the client provides, what Oti delivers, the
   decision point.
 - **Brief builder** at `/brief.html`: five steps, one page, sent by WhatsApp or email, printable.
 - **Fees and programme** section (fixed fee after scoping, what moves each) and an **approvals

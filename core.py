@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared building blocks for the OTI Architects site.
+"""Shared building blocks for the Oti Architects site.
 
 Everything that appears on every page lives here once: head, header, footer,
 dialogs, the enquiry form, and the drawing-sheet components. build.py only
@@ -44,7 +44,7 @@ if EP:
         EPO, EPH = f'{_u.scheme}://{_u.netloc}', _u.netloc
 ENQ = ' data-enquire' if EP else ''
 MAIL_SUB = 'Project%20enquiry'
-MAIL_BODY = ('Hello%20OTI%20Architects,%0D%0A%0D%0AMy%20name:%0D%0APhone:%0D%0AEmail:%0D%0A'
+MAIL_BODY = ('Hello%20Oti%20Architects,%0D%0A%0D%0AMy%20name:%0D%0APhone:%0D%0AEmail:%0D%0A'
              'Project%20type:%0D%0ALocation:%0D%0ABudget%20range:%0D%0AStart:%0D%0ADescription:%0D%0A')
 MAIL = f'mailto:{EM}?subject={MAIL_SUB}&body={MAIL_BODY}'
 
@@ -58,7 +58,7 @@ WA = f'https://wa.me/{WA_NUM}?text={quote(wa_text())}' if WA_NUM else ''
 
 CSP = ("default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
        "connect-src " + (EPO or "'none'") + "; font-src 'self'; form-action " + (EPO or "'none'") +
-       "; base-uri 'self'; object-src 'none'; manifest-src 'self'; upgrade-insecure-requests")
+       "; base-uri 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests")
 
 FORMNOTE = (f'If you use the enquiry form, the details you type are sent over a secure connection to our form '
             f'service ({EPH}), which delivers them to our email inbox. They are used only to reply to you.'
@@ -66,18 +66,12 @@ FORMNOTE = (f'If you use the enquiry form, the details you type are sent over a 
             'The enquiry form on this site does not send anything by itself. It prepares a message that you send '
             'from WhatsApp, from your own email service (Gmail, Outlook or your email app), or copy and paste anywhere.')
 
-NAV = [('projects.html', 'Projects'), ('services.html', 'Services'), ('about.html', 'About'),
-       ('insights.html', 'Insights'), ('contact.html', 'Contact')]
-FOOT = [
-    ('Company', [('about.html', 'About'), ('team.html', 'Team'), ('careers.html', 'Careers'),
-                 ('contact.html', 'Contact')]),
-    ('Work', [('projects.html', 'Projects'), ('capability.html', 'Capability statement'),
-              ('brand.html', 'Brand guidelines')]),
-    ('Resources', [('brief.html', 'Brief builder'), ('insights.html', 'Insights'),
-                   ('services.html', 'Services')]),
-    ('Legal', [('privacy.html', 'Privacy and security'), ('legal.html', 'Legal notice'),
-               ('accessibility.html', 'Accessibility')]),
-]
+NAVDATA = load('nav', None)
+if not isinstance(NAVDATA, dict) or not NAVDATA.get('primary') or not NAVDATA.get('footer'):
+    errors.append('content/nav.json: define "primary" and "footer" lists')
+    NAVDATA = {'primary': [], 'footer': []}
+NAV = [tuple(x) for x in NAVDATA.get('primary', [])]
+FOOT = [(g, [tuple(x) for x in links]) for g, links in NAVDATA.get('footer', [])]
 pages = []
 
 # ---------------------------------------------------------------- data helpers
@@ -154,7 +148,7 @@ def head(path, title, desc, R, home=False, og='site', ogalt=None, ld=''):
                   f'<meta name="twitter:image" content="{URL}/assets/images/og/{og}.jpg">')
     if path == '404.html': canon += '<meta name="robots" content="noindex">'
     if home:
-        d = {"@context": "https://schema.org", "@type": "Architect", "name": LEGAL, "foundingDate": "1996-02-08",
+        d = {"@context": "https://schema.org", "@type": "Architect", "name": NAME, "foundingDate": "1996-02-08",
              "email": EM, "telephone": [p['tel'] for p in site['phones']], "areaServed": AREAS,
              "openingHours": "Mo-Fr 08:00-17:00",
              "address": {"@type": "PostalAddress", "streetAddress": site.get('postal', ''),
@@ -180,7 +174,7 @@ def head(path, title, desc, R, home=False, og='site', ogalt=None, ld=''):
 
 
 # ---------------------------------------------------------------- brand
-def lockup(R='', light=False, stacked=False, link=True):
+def lockup(R='', light=False, stacked=False, link=True, tag=True):
     ink = '#FFFFFF' if light else '#0A1560'
     tri = '#A9C6FF' if light else '#0459F1'
     svg = ('<svg class="lkm" viewBox="0 0 120 96" aria-hidden="true" focusable="false">'
@@ -189,7 +183,8 @@ def lockup(R='', light=False, stacked=False, link=True):
            f'<circle cx="60" cy="66" r="19" fill="#fff"/>'
            f'<circle cx="60" cy="66" r="19" fill="none" stroke="{ink}" stroke-width="4"/>'
            f'<circle cx="60" cy="66" r="12" fill="{ink}"/></svg>')
-    word = ('<span class="lk-t"><b>OTI Architects</b><i>Architects &amp; Project Managers</i></span>')
+    word = ('<span class="lk-t"><b>Oti Architects</b>'
+            + (f'<i aria-hidden="true">Architects &amp; Project Managers</i>' if tag else '') + '</span>')
     return (f'<span class="lk{" stacked" if stacked else ""}{" lt" if light else ""}">{svg}{word}</span>')
 
 
@@ -200,7 +195,7 @@ def header(R, cur):
     cta = (f'<button type="button" class="btn line" data-book>Book a scoping call</button>'
            f'<a class="btn" href="{R}contact.html#enquire" data-enqopen>Start a project</a>')
     return (f'<header class="top"><div class="wrap bar"><a class="brand" href="{R}index.html" '
-            f'aria-label="{E(NAME)} home">{lockup()}</a>'
+            f'aria-label="{E(NAME)} home">{lockup(tag=False)}</a>'
             f'<nav id="nav" class="nav" aria-label="Main"><button type="button" class="nav-x" id="navClose" '
             f'aria-label="Close menu">Close</button>{nav}'
             f'<div class="nav-cta">{cta}</div></nav>'
@@ -221,7 +216,7 @@ def footer(R):
         + ''.join(f'<a href="{R}{h}">{l}</a>' for h, l in links) + '</nav>'
         for g, links in FOOT)
     wa = (f'<a href="{WA}" target="_blank" rel="noopener" data-wa="{E(WA)}">WhatsApp</a>' if WA else '')
-    return (f'</main><footer><div class="wrap bw wm" aria-hidden="true"><div class="bigword">OTI</div></div>'
+    return (f'</main><footer><div class="wrap bw wm" aria-hidden="true"><div class="bigword">Oti</div></div>'
             f'<div class="wrap fg"><div class="fbrand">{lockup(light=True)}'
             f'<p>Nationally owned architects and project managers, {E(CITY)}, Papua New Guinea. '
             f'Founded {FOUNDED}.</p></div>'
@@ -229,7 +224,7 @@ def footer(R):
             f'<p>{E(site["postal"])}</p><p class="hours">{E(HOURS)}</p>{wa}</div>'
             f'{groups}</div>'
             f'<div class="wrap fset"><div class="fl"><button class="btt" type="button" id="toTop">Back to top</button>'
-            f'<span>&copy; {YEAR} {E(LEGAL)}</span>'
+            f'<span>&copy; {YEAR} {E(NAME)}</span>'
             f'</div></div></footer>'             + dialogs(R) + '<div class="curtain" aria-hidden="true"></div>'
             + '<aside class="quick" aria-label="Contact shortcuts">'
             + (f'<a class="wa-fab" href="{WA}" target="_blank" rel="noopener" data-wa="{E(WA)}" '
@@ -270,7 +265,7 @@ def enquiry_fields(p, R):
             f'<div class="f"><label for="{p}-src">How did you hear about us? <span class="opt">(optional)</span></label>'
             f'<select id="{p}-src" name="source">' + ''.join(f'<option>{E(o)}</option>' for o in SOURCES) + '</select></div>'
             f'<div class="f chk"><label for="{p}-ok"><input id="{p}-ok" name="consent" type="checkbox" required> '
-            'I agree that OTI Architects may use these details to reply to this enquiry. '
+            'I agree that Oti Architects may use these details to reply to this enquiry. '
             f'<a href="{R}privacy.html">Privacy</a>.</label></div>'
             '<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" '
             'tabindex="-1" autocomplete="off"></label></div>'
@@ -419,7 +414,7 @@ def crumb_ld(R, trail):
 
 
 def seo_ld():
-    org = {"@context": "https://schema.org", "@type": "ProfessionalService", "name": LEGAL,
+    org = {"@context": "https://schema.org", "@type": "ProfessionalService", "name": NAME,
            "image": (URL + '/assets/images/og/site.jpg' if URL else ''),
            "telephone": [p['tel'] for p in site['phones']], "email": EM,
            "address": {"@type": "PostalAddress", "streetAddress": site.get('postal', ''),
@@ -435,7 +430,7 @@ def seo_ld():
         out += '<script type="application/ld+json">' + json.dumps(fq).replace('<', '\\u003c') + '</script>'
     svcs = {"@context": "https://schema.org", "@type": "ItemList",
             "itemListElement": [{"@type": "Service", "name": s['title'], "description": s['text'],
-                                 "provider": {"@type": "Organization", "name": LEGAL}} for s in services]}
+                                 "provider": {"@type": "Organization", "name": NAME}} for s in services]}
     out += '<script type="application/ld+json">' + json.dumps(svcs).replace('<', '\\u003c') + '</script>'
     return out
 
@@ -460,7 +455,7 @@ def annotations(p, R):
     aria-hidden and pointer-events none. The CSS hides it with reduced motion, Pause animation or
     low bandwidth. Hotspot pins are separate real controls, because they need keyboard focus."""
     yr = pyear(p)
-    value = p.get('value') if SHOWV else ''
+    value = p.get('value') if (SHOWV and p.get('valueConsent')) else ''
     labels = []
     if yr: labels.append(f'Completed {yr}' if p['status'] == 'completed' else 'In progress')
     if value: labels.append(f'Built value {value}')
@@ -504,7 +499,7 @@ def spec(p):
     yr = pyear(p)
     rows = [('Client', p.get('client')), ('Location', p['location']), ('Type', p['type']),
             ('Status', p['statusLabel']), ('Year', str(yr) if yr else 'In progress')]
-    if SHOWV: rows.append(('Built value', p.get('value')))
+    if SHOWV and p.get('valueConsent'): rows.append(('Built value', p.get('value')))
     optional = [('Role', p.get('role')), ('Floor area', p.get('area')),
                 ('Services provided', p.get('services')), ('Credits', p.get('credits'))]
     known = [r for r in rows + optional if r[1]]
@@ -522,8 +517,9 @@ def sheet_strip(cur, R):
     tiles = ''.join(
         f'<a class="sh{" on" if q["slug"] == cur["slug"] else ""}" href="{R}projects/{q["slug"]}.html"'
         + (' aria-current="page"' if q['slug'] == cur['slug'] else '')
-        + f' aria-label="{E(q["title"])}, {E(q["type"])} project, {E(q["location"])}">'
-        f'<span>{n + 1:02d}</span><i>{E(q["type"][:3].upper())}</i></a>'
+        + f' aria-label="{n + 1:02d} {E(q["type"][:3].upper())} &middot; {E(q["title"])}, '
+        f'{E(q["type"])} project, {E(q["location"])}">'
+        f'<span>{n + 1:02d}</span> <i>{E(q["type"][:3].upper())}</i></a>'
         for n, q in enumerate(projects))
     return ('<nav class="sheetstrip" aria-label="Project sheets"><p class="sslab">Sheet index</p>'
             f'<div class="ss">{tiles}</div>'
@@ -702,7 +698,12 @@ def brief_builder(R):
             + ''.join(f'<option>{E(s)}</option>' for s in STARTS) + '</select></div>'
             '<div class="g2"><div class="f"><label for="br-name">Your name</label><input id="br-name" name="name" type="text" autocomplete="name"></div>'
             '<div class="f"><label for="br-phone">Phone or email</label><input id="br-phone" name="phone" type="text" autocomplete="tel"></div></div></fieldset>'
-            '</div><h2 class="sr">The brief builder</h2><div class="bout"><h3>Your brief</h3><pre id="briefOut" tabindex="0" role="region" aria-label="Your brief" aria-live="polite" aria-atomic="true">Fill the five steps and your brief appears here.</pre>'
+            '</div><h2 class="sr">The brief builder</h2><div class="bout"><h3>Your brief</h3>'
+            '<div class="bprogwrap"><progress id="briefProg" max="5" value="1" aria-label="Brief progress">Step 1 of 5</progress>'
+            '<p id="briefStep" class="bprog" role="status" aria-live="polite">Step 1 of 5</p></div>'
+            '<pre id="briefOut" tabindex="0" role="region" aria-label="Your brief" aria-live="polite" aria-atomic="true">Fill the five steps and your brief appears here.</pre>'
+            '<div class="bnav"><button class="btn out" type="button" data-bstep="prev">Back</button>'
+            '<button class="btn out" type="button" data-bstep="next">Next</button></div>'
             '<p class="note">Send it on WhatsApp or by email. To print it or save it as a PDF, use your browser\u2019s '
             'Print command (Ctrl+P, or Command+P on a Mac) and choose Save as PDF. This page does not print by itself.</p>'
             '<div class="ways"><button class="btn out" type="button" data-brief="wa">Send on WhatsApp</button>'

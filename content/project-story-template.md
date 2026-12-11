@@ -1,7 +1,7 @@
 # Project story template
 
 Copy this into the project entry in `content/projects.json`. Use three sentences and no more.
-Send it to OTI Architects for approval before publishing. If they have not approved it, leave
+Send it to Oti Architects for approval before publishing. If they have not approved it, leave
 the `story` object out: the page then shows no story at all, which is better than an invented one.
 
 ```json

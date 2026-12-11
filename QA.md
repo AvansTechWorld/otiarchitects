@@ -1,4 +1,4 @@
-# OTI Architects website: quality, security and launch checklist
+# Oti Architects website: quality, security and launch checklist
 
 Last full test run: 6 November 2026 (Chromium, desktop 1366px and phone 390px, 19 pages).
 

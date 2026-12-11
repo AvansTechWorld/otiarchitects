@@ -1,7 +1,7 @@
 # Accessibility conformance: WCAG 2.2 level AA
 
 Target: **WCAG 2.2 level AA** for every page.
-Owner: OTI Architects Ltd, with the site maintainer.
+Owner: Oti Architects Ltd, with the site maintainer.
 Last reviewed: 11 December 2026. Reviewed at each site update.
 
 This table records the criterion, the test method and the result. A result of **Build** means a
@@ -78,7 +78,7 @@ measure.
 
 ## Known gaps and limits
 
-- The site has not been tested on a physical iOS or Android device by OTI Architects. TalkBack and
+- The site has not been tested on a physical iOS or Android device by Oti Architects. TalkBack and
   VoiceOver were not run in this build environment.
 - Lighthouse was not run in this environment, because there is no Chrome binary. The build reports
   transfer sizes; a Lighthouse score is not claimed.

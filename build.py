@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the OTI Architects site from content/*.json into dist/.
+"""Builds the Oti Architects site from content/*.json into dist/.
 
 Usage: python3 build.py     build, then run every safety check (exit code 1 on any failure)
 Pure standard library. Images come from tools/make_images.py and are committed.
@@ -44,11 +44,14 @@ try:
     ins = datetime.date.fromisoformat(site.get('insuranceReview', ''))
     if ins < datetime.date.today() + datetime.timedelta(days=60):
         warnings.append(f'CONTENT REVIEW: insurance certificates expire {ins:%B %Y}. '
-                        'Ask OTI Architects for current certificates and update content/site.json.')
+                        'Ask Oti Architects for current certificates and update content/site.json.')
 except ValueError:
     warnings.append('content/site.json: set "insuranceReview" to the insurance expiry date (YYYY-MM-DD).')
 if site.get('showValues', True):
-    warnings.append('Built values are published. Confirm each client consents to publishing the value.')
+    hidden = sum(1 for p in projects if p.get('value') and not p.get('valueConsent'))
+    if hidden:
+        warnings.append(f'{hidden} project values are hidden until that client gives written consent '
+                        '(projects.json "valueConsent").')
 if not EP:
     warnings.append('No form service key set (formEndpoint/formKey): the enquiry form falls back to '
                     'WhatsApp and email. See README, "Turn on the form".')
@@ -113,7 +116,7 @@ def home(R):
     svcs = ''.join(f'<div class="svc"><span class="n">{n + 1:02d}</span><h3>{E(s["title"])}</h3>'
                    f'<p>{E(s["text"])}</p></div>' for n, s in enumerate(services))
     fig = (f'<figure class="fig">{img("lae-central.jpg", "Lae Central Complex, designed by Alama Oti in 1987", R)}'
-           f'{img("atrium.jpg", "Glazed barrel-vault atrium in an OTI project", R, "ins")}'
+           f'{img("atrium.jpg", "Glazed barrel-vault atrium in an Oti project", R, "ins")}'
            '<figcaption>Lae Central Complex, 1987. Design architect Alama Oti.</figcaption></figure>')
     return (seo_ld() + '<div class="hero"><div class="wrap hero-grid"><div>'
             f'<p class="kicker">Architects in {E(CITY)}, Papua New Guinea</p><h1>{E(h["title"])}</h1>'
@@ -121,7 +124,7 @@ def home(R):
             f'<a class="btn" href="{R}contact.html#enquire"{ENQ}>Start a project</a>'
             f'<a class="btn line" href="{R}projects.html">View projects</a></div></div>'
             '<figure class="mark"><svg viewBox="0 0 640 400" role="img" aria-labelledby="mkt">'
-            '<title id="mkt">The OTI Architects mark: a blue roof triangle and a navy disc in a white ring, '
+            '<title id="mkt">The Oti Architects mark: a blue roof triangle and a navy disc in a white ring, '
             'on a base line</title><defs><clipPath id="tc"><polygon points="320,40 96,286 544,286"/></clipPath>'
             '<pattern id="stripe" width="16" height="12" patternUnits="userSpaceOnUse">'
             '<rect width="2" height="12" fill="#fff" opacity=".1"/></pattern></defs>'
@@ -132,11 +135,11 @@ def home(R):
             '<circle class="halo" cx="320" cy="286" r="72"/>'
             '<circle class="dr a5" pathLength="1" cx="320" cy="286" r="72"/>'
             '<circle class="disc" cx="320" cy="286" r="50"/></svg>'
-            '<figcaption>OTI Architects &middot; Port Moresby</figcaption></figure></div></div>'
+            '<figcaption>Oti Architects &middot; Port Moresby</figcaption></figure></div></div>'
             f'<div class="facts"><div class="wrap">{facts_html()}</div></div>'
             f'<section class="sec"><div class="wrap split"><div><h2>Working together is how we build.</h2>'
             f'{"".join(LEAD(t) for t in site["aboutShort"])}'
-            f'<p><a class="link" href="{R}about.html">About OTI Architects</a></p></div>{fig}</div></section>'
+            f'<p><a class="link" href="{R}about.html">About Oti Architects</a></p></div>{fig}</div></section>'
             f'<section id="services" class="sec tint"><div class="wrap"><h2>Our services.</h2>'
             '<p class="lead">Residential, industrial, commercial and institutional projects, in one or more of the '
             f'following services.</p><div class="svcs">{svcs}</div>'
@@ -207,7 +210,7 @@ def design_section():
 def about(R):
     tl = ''.join(f'<li><b>{E(t["y"])}</b>{E(t["t"])}</li>' for t in site['timeline'])
     cr = ''.join(f'<div><b>{E(c["b"])}</b>{E(c["t"])}</div>' for c in site['credentials'])
-    fig = (f'<figure class="fig">{img("atrium.jpg", "Glazed barrel-vault atrium in an OTI project", R)}'
+    fig = (f'<figure class="fig">{img("atrium.jpg", "Glazed barrel-vault atrium in an Oti project", R)}'
            f'{img("workers-mutual.jpg", "Workers Mutual Centre, Gordons, Port Moresby", R, "ins")}</figure>')
     return (seo_ld() + crumb_ld(R, [('About', 'about.html')])
             + PH(R, 'About', f'About {NAME}.',
@@ -218,7 +221,7 @@ def about(R):
             f'{"".join(f"<span>{E(s)}</span>" for s in site["sectors"])}</div></div>{fig}</div>'
             f'<ol class="tl" aria-label="Milestones">{tl}</ol></div></section>'
             f'<div class="band"><div class="wrap"><blockquote>{E(site["quote"])}</blockquote>'
-            f'<cite>{E(LEGAL)}</cite></div></div>'
+            f'<cite>{E(NAME)}</cite></div></div>'
             '<section class="sec"><div class="wrap"><h2>Registered and insured.</h2>'
             f'<div class="creds">{cr}</div>'
             f'<p class="note">Registration numbers are printed above. Current certificates are supplied with each '
@@ -226,7 +229,7 @@ def about(R):
             + design_section() + cta(R))
 
 page('about.html', f'About | {NAME}',
-     f'{LEGAL} is a nationally owned architecture and project management firm founded in {CITY} in {FOUNDED}.',
+     f'{NAME} is a nationally owned architecture and project management firm founded in {CITY} in {FOUNDED}.',
      about, og='workers-mutual', ogalt='Workers Mutual Centre, Gordons, Port Moresby')
 
 
@@ -295,7 +298,7 @@ def plist(R):
             + map_section(R) + cta(R))
 
 page('projects.html', f'Projects | {NAME}',
-     f'Completed and current projects by {LEGAL} across Port Moresby, Lae and Western Province.',
+     f'Completed and current projects by {NAME} across Port Moresby, Lae and Western Province.',
      plist, og='biscuit-lae', ogalt='Lae Biscuit Co. factory, Lae')
 
 
@@ -313,7 +316,7 @@ def project_body(p, i):
         if URL:
             d = {"@context": "https://schema.org", "@type": "CreativeWork", "name": p['title'],
                  "about": p['type'] + ' project', "locationCreated": {"@type": "Place", "name": p['location']},
-                 "creator": {"@type": "Organization", "name": LEGAL, "url": URL + '/'},
+                 "creator": {"@type": "Organization", "name": NAME, "url": URL + '/'},
                  "url": f'{URL}/projects/{p["slug"]}.html'}
             if yr: d['dateCreated'] = str(yr)
             if p.get('client'): d['sponsor'] = {"@type": "Organization", "name": p['client']}
@@ -340,7 +343,7 @@ def project_body(p, i):
 
 for i, p in enumerate(projects):
     page(f'projects/{p["slug"]}.html', f'{p["title"]} | {NAME}',
-         f'{p["title"]}, {p["type"].lower()} project in {p["location"]} by {LEGAL}.',
+         f'{p["title"]}, {p["type"].lower()} project in {p["location"]} by {NAME}.',
          project_body(p, i), cur='projects.html', og=os.path.splitext(p['image'])[0], ogalt=p['alt'])
 
 
@@ -367,10 +370,10 @@ def tpage(R):
                  trail=[('Team', None)])
             + '<section class="sec"><div class="wrap"><h2 class="sr">Team members</h2><div class="team">'
             + ''.join(person(t) for t in team) + '</div>'
-            '<p class="note">Years of experience are shown only where OTI Architects confirmed them.</p>'
+            '<p class="note">Years of experience are shown only where Oti Architects confirmed them.</p>'
             '</div></section>' + cta(R))
 
-page('team.html', f'Team | {NAME}', f'Meet the architects of {LEGAL}, {CITY}.', tpage, og='site')
+page('team.html', f'Team | {NAME}', f'Meet the architects of {NAME}, {CITY}.', tpage, og='site')
 
 
 # ---------------------------------------------------------------- careers
@@ -396,12 +399,12 @@ def careers_page(R):
             '<p>No place listed? Send a general expression of interest anyway. We keep it on file and contact '
             'you when a place fits.</p>'
             + f'<p class="note">Last reviewed {E(c.get("updated", ""))}. This page lists a place only after '
-              'OTI Architects has confirmed it.</p>'
+              'Oti Architects has confirmed it.</p>'
             + '</div></section>' + cta(R))
 
 
 page('careers.html', f'Careers and attachment | {NAME}',
-     f'Attachment and graduate places at {LEGAL} in {CITY}, and what to send with an application.',
+     f'Attachment and graduate places at {NAME} in {CITY}, and what to send with an application.',
      careers_page, og='site')
 
 
@@ -425,7 +428,7 @@ def cpage(R):
             '</div></div></section>' + faq_section(R) + locations_html(R))
 
 page('contact.html', f'Contact | {NAME}',
-     f'Contact {LEGAL} in {CITY}: phone, email, WhatsApp or the enquiry form.', cpage, og='site')
+     f'Contact {NAME} in {CITY}: phone, email, WhatsApp or the enquiry form.', cpage, og='site')
 
 # ---------------------------------------------------------------- brief
 def brief_page(R):
@@ -438,7 +441,7 @@ def brief_page(R):
                   t='Book a scoping call and we will fill the brief with you.'))
 
 page('brief.html', f'Brief builder | {NAME}',
-     'Build a one-page project brief for OTI Architects in five steps, then send it on WhatsApp or by email.',
+     'Build a one-page project brief for Oti Architects in five steps, then send it on WhatsApp or by email.',
      brief_page, og='site')
 
 
@@ -459,7 +462,7 @@ def accessibility(R):
             '<li>Colour contrast for every text and background pair, and 3:1 for focus rings and controls.</li>'
             '<li>Screen readers: NVDA and VoiceOver, plus TalkBack on Android.</li></ul>'
             '<h2>Known gaps</h2><ul>'
-            '<li>The site has not yet been tested on a physical iOS or Android device by OTI Architects.</li>'
+            '<li>The site has not yet been tested on a physical iOS or Android device by Oti Architects.</li>'
             '<li>The drawing layer on project pages is decorative and hidden from assistive technology. '
             'No information depends on it.</li>'
             '<li>The Tok Pisin line is displayed with its language marked. A full translation is not published '
@@ -474,7 +477,7 @@ def accessibility(R):
 
 
 page('accessibility.html', f'Accessibility | {NAME}',
-     f'Accessibility statement for the {LEGAL} website: target, tests, known gaps and contact route.',
+     f'Accessibility statement for the {NAME} website: target, tests, known gaps and contact route.',
      accessibility, og='site')
 
 
@@ -488,8 +491,8 @@ INS_ISO = INS_DATE.isoformat()
 def insight_ld(a):
     d = {"@context": "https://schema.org", "@type": "Article", "headline": a['title'],
          "description": a['summary'], "datePublished": INS_ISO, "dateModified": INS_ISO,
-         "inLanguage": "en", "author": {"@type": "Organization", "name": LEGAL},
-         "publisher": {"@type": "Organization", "name": LEGAL}}
+         "inLanguage": "en", "author": {"@type": "Organization", "name": NAME},
+         "publisher": {"@type": "Organization", "name": NAME}}
     if URL: d['mainEntityOfPage'] = f'{URL}/insights/{a["slug"]}.html'
     return '<script type="application/ld+json">' + json.dumps(d).replace('<', '\\u003c') + '</script>'
 
@@ -531,7 +534,7 @@ def insight_body(i):
 
 
 page('insights.html', f'Insights | {NAME}',
-     'Short notes from OTI Architects on choosing an architect, approvals in the National Capital District, and '
+     'Short notes from Oti Architects on choosing an architect, approvals in the National Capital District, and '
      'building in the provinces.', insights_page)
 for _i, _a in enumerate(INSIGHTS):
     page(f'insights/{_a["slug"]}.html', f'{_a["title"]} | {NAME}', _a['summary'],
@@ -543,12 +546,12 @@ def capability(R):
     creds = ''.join(f'<li><strong>{E(c["b"])}</strong> {E(c["t"])}</li>' for c in site['credentials'])
     people = ''.join(f'<li><strong>{E(t["name"])}</strong>, {E(t["role"])}.'
                      + (f' {E(t["quals"])}.' if t.get('quals') else '') + '</li>' for t in team)
-    showv = SHOWV
+    showv = SHOWV and any(p.get('valueConsent') for p in projects)
     head_cells = ('<th scope="col">Project</th><th scope="col">Type</th><th scope="col">Location</th>'
                   '<th scope="col">Client</th><th scope="col">Status</th>' + ('<th scope="col">Built value</th>' if showv else ''))
     rows = ''.join('<tr>' + f'<td>{E(p["title"])}</td><td>{E(p["type"])}</td><td>{E(p["location"])}</td>'
                    f'<td>{E(p.get("client", ""))}</td><td>{E(p["statusLabel"])}</td>'
-                   + (f'<td>{E(p["value"])}</td>' if showv else '') + '</tr>' for p in projects)
+                   + (f'<td>{E(p["value"])}</td>' if (showv and p.get('valueConsent')) else '') + '</tr>' for p in projects)
     return (seo_ld() + crumb_ld(R, [('Capability', 'capability.html')])
             + PH(R, 'Capability', 'Capability statement.',
                  'A one-page summary for tender panels and procurement teams. Print this page, or save it as a PDF '
@@ -566,11 +569,12 @@ def capability(R):
             + f'<h2>Sectors</h2><p>{", ".join(E(s) for s in site["sectors"])}.</p>'
             + f'<h2>Areas served</h2><p>{", ".join(E(a) for a in AREAS)}.</p>'
             + '<h2>Selected projects</h2><div class="cap-tbl" tabindex="0" role="region" aria-label="Projects table, scroll sideways on a small screen"><table>'
-              '<caption class="sr">Projects by OTI Architects</caption><thead><tr>' + head_cells + '</tr></thead><tbody>'
+              '<caption class="sr">Projects by Oti Architects</caption><thead><tr>' + head_cells + '</tr></thead><tbody>'
             + rows + '</tbody></table></div>'
-            + (f'<p class="note">Built values are published with the client\'s consent. '
+            + ('<p class="note">Built values are published only where that client has given written consent. '
                'Confirm consent before each tender.</p>' if showv else
-               '<p class="note">Built values are not published on this page.</p>')
+               '<p class="note">Built values are not published on this page. Each project record shows a value only '
+               'after that client gives written consent.</p>')
             + f'<h2>Contact</h2><p>{E(LEGAL)}, {E(site["postal"])}, {E(CITY)}, Papua New Guinea.<br>'
               f'Phone <a href="tel:{PH_TEL}">{PH_DISP}</a>. Email <a href="mailto:{EM}">{EM}</a>.</p>'
               '<p class="note">Fee proposals, insurance certificates and referee contacts are supplied with each '
@@ -583,29 +587,48 @@ page('capability.html', f'Capability statement | {NAME}',
 
 
 # ---------------------------------------------------------------- brand
+def contrast(fg, bg):
+    def lum(h):
+        h = h.lstrip('#')
+        c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        c = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c]
+        return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
+    x, y = sorted((lum(fg), lum(bg)), reverse=True)
+    return (x + .05) / (y + .05)
+
+
 def swatch(name, hexv, note):
     return (f'<li class="sw"><span class="chipc" data-c="{hexv}" aria-hidden="true"></span>'
             f'<b>{E(name)}</b><code>{hexv}</code><em>{E(note)}</em></li>')
 
 
 def brand(R):
+    r = lambda a, b: f'{contrast(a, b):.1f}:1'
     palette = [
-        ('Navy', '#0A1560', 'Primary. Body text and backgrounds. 14.5:1 on white.'),
-        ('Ochre', '#8F5A1C', 'Accent. Rules, marks and small labels. 5.8:1 on white, so it passes for small text.'),
-        ('Ochre light', '#E0A458', 'Accent for the dark theme. 8.9:1 on Night. Not for light backgrounds.'),
-        ('Signal blue', '#0459F1', 'Graphic only. Marks and drawing lines. 5.1:1 on white; not for small text on navy.'),
-        ('Pale blue', '#A9C6FF', 'Drawing lines and secondary text on navy. 7.9:1 on navy.'),
-        ('Paper', '#FFFFFF', 'Page background in light theme.'),
+        ('Navy', '#0A1560', f'Primary. Body text and backgrounds. {r("#0A1560", "#FFFFFF")} on white.'),
+        ('Ochre', '#B4762A', f'Warm accent for rules and large marks. {r("#B4762A", "#FFFFFF")} on white, '
+                                'so not for small text.'),
+        ('Ochre ink', '#8F5A1C', f'Small ochre labels. {r("#8F5A1C", "#FFFFFF")} on white.'),
+        ('Ochre light', '#E0A458', f'Ochre for the dark theme. {r("#E0A458", "#070C22")} on Night.'),
+        ('Signal blue', '#0459F1', f'Graphic only. Marks and drawing lines. {r("#0459F1", "#FFFFFF")} on white.'),
+        ('Pale blue', '#A9C6FF', f'Drawing lines and secondary text on navy. {r("#A9C6FF", "#0A1560")} on navy.'),
+        ('Paper', '#FFFFFF', 'Page background in the light theme.'),
         ('Mist', '#F4F5F8', 'Section tint.'),
         ('Rule', '#E2E5EC', 'Hairlines and table borders.'),
-        ('Slate', '#4A5266', 'Secondary text. 8.4:1 on white.'),
-        ('Night', '#070C22', 'Page background in dark theme. Text on it is Paper or Pale blue.'),
+        ('Slate', '#4A5266', f'Secondary text. {r("#4A5266", "#FFFFFF")} on white.'),
+        ('Night', '#070C22', 'Page background in the dark theme. Text on it is Paper or Pale blue.'),
     ]
     sw = ''.join(swatch(*p) for p in palette)
-    lock = (f'<div class="bk"><div class="bkbox on-light">{lockup()}</div>'
-            f'<div class="bkbox on-navy">{lockup(light=True)}</div>'
-            f'<div class="bkbox on-light">{lockup(stacked=True)}</div>'
-            f'<div class="bkbox on-navy">{lockup(light=True, stacked=True)}</div></div>')
+    def lockfile(f, alt, cls):
+        return (f'<div class="bkbox {cls}"><img src="{R}assets/images/{f}" alt="{E(alt)}" loading="lazy">'
+                f'<a class="link" href="{R}assets/images/{f}" download>{f}</a></div>')
+    lock = ('<div class="bk">'
+            + lockfile('logo.svg', 'Primary Oti Architects lockup on white', 'on-light')
+            + lockfile('logo-light.svg', 'Reversed Oti Architects lockup on navy', 'on-navy')
+            + lockfile('logo-stacked.svg', 'Stacked Oti Architects lockup', 'on-light')
+            + lockfile('logo-mono.svg', 'Single-colour Oti Architects lockup', 'on-light')
+            + lockfile('logo-mark.svg', 'Oti Architects mark, icon only', 'on-light')
+            + '</div>')
     return (crumb_ld(R, [('Brand', 'brand.html')])
             + PH(R, 'Brand', 'Brand guidelines.',
                  'The mark, the lockups, the palette and the rules that keep them consistent.',
@@ -643,7 +666,7 @@ def brand(R):
             '</div></section>')
 
 page('brand.html', f'Brand guidelines | {NAME}',
-     'The OTI Architects mark, lockups, palette, type and usage rules, with contrast ratios.', brand, og='site')
+     'The Oti Architects mark, lockups, palette, type and usage rules, with contrast ratios.', brand, og='site')
 
 
 # ---------------------------------------------------------------- legal pages
@@ -700,7 +723,7 @@ practices.</p>
 <h2>Information on this site</h2><p>Descriptions, project values and dates are given in good faith and may be updated as
 projects progress. They are general information, not professional advice, and do not form an offer or a contract. A
 commission starts only when a written agreement is signed.</p>
-<h2>Copyright</h2><p>Drawings, photographs, text and the OTI Architects logo belong to {E(LEGAL)} or to the client or
+<h2>Copyright</h2><p>Drawings, photographs, text and the Oti Architects logo belong to {E(LEGAL)} or to the client or
 photographer who allowed their use. Please ask before you copy, publish or change them. Linking to this site is
 welcome.</p>
 <h2>Using the website safely</h2><p>Please do not attempt to disrupt this website or gain access to systems that are not
@@ -713,6 +736,23 @@ Guinea.</p></div></section>''')
 
 page('legal.html', f'Legal notice | {NAME}',
      f'Legal notice, copyright and website terms of {LEGAL}.', legal, og='site')
+
+
+# ---------------------------------------------------------------- offline
+def offline(R):
+    ph_ = ' or '.join(f'<a href="tel:{p["tel"]}">{p["label"]}</a>' for p in site['phones'])
+    return (PH(R, 'Offline', 'You are offline.',
+               'This page is stored on your device. Other pages need a connection.')
+            + '<section class="sec"><div class="wrap prose"><h2>Contact Oti Architects</h2>'
+            f'<p>Phone {ph_}. Email <a href="mailto:{EM}">{EM}</a>. '
+            f'<a href="{WA}" target="_blank" rel="noopener">WhatsApp</a>.</p>'
+            '<p>Connect to the internet and try the page again. If the problem continues, call us.</p>'
+            f'<p class="note">This page is kept on your device by the site. It is not a live page. '
+            f'<a class="link" href="{R}index.html">Try the home page</a>.</p></div></section>')
+
+page('offline.html', f'Offline | {NAME}',
+     'A page for when the connection is down. Contact Oti Architects by phone, email or WhatsApp.',
+     offline, og='site')
 
 
 # ---------------------------------------------------------------- 404
@@ -746,7 +786,7 @@ open(DIST + '/.well-known/security.txt', 'w').write(
     + (f'Canonical: {URL}/.well-known/security.txt\n' if URL else ''))
 
 open(DIST + '/site.webmanifest', 'w', encoding='utf-8').write(json.dumps({
-    "name": LEGAL, "short_name": NAME, "description": f'Architects and project managers in {CITY}, Papua New Guinea.',
+    "name": NAME, "short_name": NAME, "description": f'Architects and project managers in {CITY}, Papua New Guinea.',
     "start_url": BASE, "scope": BASE, "display": "standalone", "background_color": "#F4F5F8",
     "theme_color": "#070C22", "lang": "en", "dir": "ltr",
     "icons": [{"src": "assets/images/icon-192.png", "sizes": "192x192", "type": "image/png"},
@@ -758,7 +798,7 @@ open(DIST + '/robots.txt', 'w').write('User-agent: *\nAllow: /\n' + (f'Sitemap: 
 if URL:
     open(DIST + '/sitemap.xml', 'w').write(
         '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        + ''.join(f'<url><loc>{URL}/{p}</loc></url>' for p in pages if p != '404.html') + '</urlset>')
+        + ''.join(f'<url><loc>{URL}/{p}</loc></url>' for p in pages if p not in ('404.html', 'offline.html')) + '</urlset>')
 else:
     warnings.append('content/site.json "url" is empty: canonical links and sitemap.xml were skipped.')
 
@@ -846,9 +886,20 @@ for p, s in htmls.items():
     for w in PLACEHOLDERS:
         if w in s.lower(): errors.append(f'{p}: placeholder text "{w}"')
 
+# the name rule also covers data and drawn assets, not only built pages
+for root, _, fs in os.walk(DIST):
+    for f in fs:
+        if f.lower().endswith(('.svg', '.json', '.webmanifest')):
+            t = open(os.path.join(root, f), encoding='utf-8', errors='ignore').read()
+            if re.search(r'\bOTI\b', t):
+                errors.append(f'{os.path.relpath(os.path.join(root, f), DIST)}: company name must read "Oti", never "OTI"')
+
+LEGAL_PAGES = {'legal.html', 'privacy.html', 'capability.html'}
 for p, s in htmls.items():
-    if re.search(r'\bOti Architects\b', s):
-        errors.append(f'{p}: company name must read "OTI Architects"')
+    if re.search(r'\bOTI\b', s):
+        errors.append(f'{p}: company name must read "Oti", never "OTI"')
+    if p not in LEGAL_PAGES and 'Oti Architects Ltd' in s:
+        errors.append(f'{p}: "Oti Architects Ltd" is a legal name; keep it on legal, privacy and capability only')
     for t in re.findall(r'href="tel:([^"]+)"', s):
         if not t.startswith('+675'):
             errors.append(f'{p}: phone link {t} is not in +675 format')

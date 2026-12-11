@@ -1,0 +1,15 @@
+{
+  "primary": [
+    ["projects.html", "Projects"],
+    ["services.html", "Services"],
+    ["about.html", "About"],
+    ["insights.html", "Insights"],
+    ["contact.html", "Contact"]
+  ],
+  "footer": [
+    ["Company", [["about.html", "About"], ["team.html", "Team"], ["careers.html", "Careers"]]],
+    ["Work", [["projects.html", "Projects"], ["services.html", "Services"], ["brief.html", "Brief builder"]]],
+    ["Resources", [["insights.html", "Insights"], ["capability.html", "Capability statement"], ["brand.html", "Brand guidelines"]]],
+    ["Legal", [["privacy.html", "Privacy and security"], ["legal.html", "Legal notice"], ["accessibility.html", "Accessibility"]]]
+  ]
+}

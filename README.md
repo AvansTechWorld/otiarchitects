@@ -1,6 +1,6 @@
-# OTI Architects website
+# Oti Architects website
 
-Static site for OTI Architects Ltd, Port Moresby, Papua New Guinea.
+Static site for Oti Architects Ltd, Port Moresby, Papua New Guinea.
 Live at <https://avanstechworld.github.io/otiarchitects/>.
 
 Plain HTML, CSS, JavaScript and images. No framework, no build tool to install, no tracking.
@@ -50,7 +50,8 @@ separate homepage copy of the navigation.
 
 1. Open `content/projects.json` and copy an existing entry.
 2. Fill `slug`, `title`, `type`, `location`, `client`, `status` (`current` or `completed`),
-   `statusLabel` (`Completed 2010` or `In progress`), `value`, `image` and `alt`.
+   `statusLabel` (`Completed 2010` or `In progress`), `value`, `valueConsent`, `image` and `alt`.
+   Leave `valueConsent` as `false` until that client has given written consent to publish the value.
 3. Put the photograph in `src/assets/images/`, then run `python3 tools/make_images.py`
    (it writes the resized JPEG and WebP files, the 1200 x 630 social card, and the icons).
 4. Run `python3 build.py`. The project page, the sheet index, the related projects, the map pin
@@ -83,11 +84,18 @@ form service account exists.
 
 ## Publish or hide built values
 
-- `content/site.json` → `"showValues": true` publishes the built value on each project page and in
-  the capability table.
-- Set it to `false` and rebuild to hide the column everywhere.
-- **Each client must agree before their project value is published.** Record that consent in
-  writing. The build prints a reminder while values are shown.
+- Each project has `valueConsent` in `content/projects.json`. A value shows on the project page and
+  in the capability table only when `"showValues"` is true **and** that project's `valueConsent` is
+  true.
+- Set `valueConsent` to `true` only after that client has agreed in writing. Record the consent on
+  file.
+- While any value is hidden the build prints a reminder, so a blank column is never forgotten.
+
+## Change the navigation
+
+`content/nav.json` is the only source for navigation. `primary` is the header list and `footer` is
+the grouped footer (Company, Work, Resources, Legal). Change it there and run `python3 build.py`;
+header, footer and the 404 page update together.
 
 ## Recurring reviews
 
@@ -122,29 +130,32 @@ renders nothing. Referee contacts are not published on the site; they go with ea
 Nothing below was changed silently. Send this list with the site for approval.
 
 1. **WhatsApp number.** Every WhatsApp link uses `+675 7686 0928`. Confirm this number has WhatsApp.
-2. **Built values.** `Lae Biscuit Co. Factory, Lae` (PGK 65.0m), `Workers Mutual Centre` (PGK 8.0m),
-   and the other values come from the previous site. Confirm each client consents to publication, or
-   set `showValues` to false.
-3. **Insurance.** The site says policies are current to February 2027. Supply the certificates and
+2. **Built values.** All 12 values are hidden (every project has `valueConsent: false`). They come
+   from the previous site. Set `valueConsent` to true only for a client who gives written consent.
+3. **Company name and logo.** Every page now reads `Oti Architects`, never `OTI`. The logo
+   wordmark is drawn in title case. Confirm the spelling and the lockups on the brand page.
+4. **Legal name.** `Oti Architects Ltd` is printed only on the legal, privacy and capability pages.
+   Confirm it is the registered entity name.
+5. **Insurance.** The site says policies are current to February 2027. Supply the certificates and
    the exact expiry dates.
-4. **Names and spelling.** `Issac Lupari` (Isaac?), `Koroboro International School` (suburb is
+6. **Names and spelling.** `Issac Lupari` (Isaac?), `Koroboro International School` (suburb is
    `Korobosea`), `Daru Judge's Residence` (Judge's or Judges'?), `Kru Tyre` distributor name if it
    appears anywhere.
-5. **Project values not confirmed by a document.** These are carried over from the previous site and
-   were not re-checked.
-6. **Two Lae Biscuit projects.** Renamed to `Lae Biscuit Co. Factory, Lae` (2010) and
+7. **Project values not confirmed by a document.** These are carried over from the previous site and
+   were not re-checked. That is why they stay hidden until consent.
+8. **Two Lae Biscuit projects.** Renamed to `Lae Biscuit Co. Factory, Lae` (2010) and
    `Lae Biscuit Co. Factory, Gerehu` (1995) so they cannot be read as one project. Confirm.
-7. **`Lae Central Complex, 1987`.** It predates the firm. The timeline credits it to Alama Oti as
+9. **`Lae Central Complex, 1987`.** It predates the firm. The timeline credits it to Alama Oti as
    design architect, not to the firm. Keep or remove?
-8. **Registration numbers.** C17-007 (practice) and 044 (Alama Oti) are printed. Confirm they are
+10. **Registration numbers.** C17-007 (practice) and 044 (Alama Oti) are printed. Confirm they are
    current.
-9. **Tok Pisin.** The line `Kam toktok wantaim mipela.` was removed, as the brief asked. No Tok Pisin
+11. **Tok Pisin.** The line `Kam toktok wantaim mipela.` was removed, as the brief asked. No Tok Pisin
    copy is published. A full English / Tok Pisin toggle needs copy reviewed by a speaker.
-10. **Fee ranges.** No ranges are published. If OTI wants indicative ranges, fill `content/fees.json`
+12. **Fee ranges.** No ranges are published. If Oti wants indicative ranges, fill `content/fees.json`
     and set `"published": true`.
-11. **Careers page.** It lists no attachment or graduate places. Confirm the wording, the application
+13. **Careers page.** It lists no attachment or graduate places. Confirm the wording, the application
     address (the general email), and whether a place should be listed.
-12. **Insight notes.** Three notes are published with the build date as the publish and review date.
+14. **Insight notes.** Three notes are published with the build date as the publish and review date.
     Confirm the wording before launch, or supply notes written by the firm.
 13. **Privacy retention.** The privacy page now says an enquiry is kept for up to two years, and project
     records for as long as professional and tax rules require. Confirm this is the firm's policy.
@@ -194,7 +205,10 @@ What the build does provide:
 - Decorative drawing layers are `aria-hidden` with `pointer-events: none`. Pins are the only
   focusable annotation, and they exist only when a note exists.
 - Motion stops with `prefers-reduced-motion`, with the **Pause animation** control, and with
-  **Low bandwidth**; all three also stop the drawing layer.
+  **Low bandwidth**; all three also stop the drawing layer. Low bandwidth also follows the browser's
+  `prefers-reduced-data` setting on first load.
+- `sw.js` caches only `offline.html` and the files it needs. No other page is cached, so a reader
+  never sees a stale fact.
 - Light and dark themes follow the system until the reader chooses one.
 - Photographs are lazy loaded with width and height, so nothing shifts.
 - No cookies, no analytics, no third-party requests. The only external links are `wa.me`.

@@ -1,4 +1,4 @@
-/* OTI Architects design system.
+/* Oti Architects design system.
    Tokens first, then base, layout, components, motion, print.
    Every graphic motif comes from the logo: pinstriped triangle, ring node, broken base line.
    Fonts are system fonts: nothing is downloaded, so pages are fast and no third party sees visitors. */
@@ -396,7 +396,7 @@ html.sk .hero .kk,html.rmx .hero .kk{opacity:1;animation:none}
 .client .lg.mono::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--line)}
 .client .nm{font:600 .86rem/1.3 var(--sans);letter-spacing:.015em;color:var(--navy)}
 
-/* footer: OTI wordmark as a watermark behind the footer content */
+/* footer: Oti wordmark as a watermark behind the footer content */
 .bw.wm{position:absolute;inset:0 0 0 0;display:grid;place-items:center;pointer-events:none;z-index:0;overflow:hidden;line-height:0}
 .bw.wm .bigword{font:400 clamp(5rem,18vw,12rem)/.72 var(--serif);letter-spacing:-.045em;text-align:center;color:transparent;-webkit-text-stroke:1px rgba(169,198,255,.14);user-select:none;white-space:nowrap;transform:translateY(.06em);opacity:.7}
 footer{position:relative}
@@ -525,7 +525,7 @@ html.rmx .btt{translate:none}
 @media print{.btt,.filters,.empty{display:none!important}.cap table{min-width:0;font-size:9pt}.dwg{display:none}}
 
 /* ===== v8: accent, drawing layer, map, process, brief, brand, settings, themes ===== */
-:root{--ochre:#8F5A1C;--ochre-lt:#E0A458;--mist:#F4F5F8;--slate:#4A5266;--night:#070C22;--r:2px}
+:root{--ochre:#B4762A;--ochre-ink:#8F5A1C;--ochre-lt:#E0A458;--mist:#F4F5F8;--slate:#4A5266;--night:#070C22;--r:2px}
 picture{display:block}
 /* header: one call to action row, sized so six links always fit */
 @media(min-width:961px){.bar{gap:1rem}.nav{gap:1.1rem;font-size:.92rem}.hdr-cta{gap:.45rem}.hdr-cta .btn{min-height:2.6rem;padding:.5rem .85rem;font-size:.86rem;white-space:nowrap}}
@@ -542,7 +542,7 @@ footer .lk{margin-bottom:1rem}
 
 /* accented rules */
 h2::after{background:linear-gradient(var(--navy),var(--navy)) 0 50%/58px 3px no-repeat,radial-gradient(circle at 74px 8px,var(--deep) 0 4.5px,var(--gap) 4.5px 6.5px,var(--navy) 6.5px 8px,transparent 8.5px)}
-.kicker{color:var(--ochre)}
+.kicker{color:var(--ochre-ink)}
 .tok{font:500 .82rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#A9C6FF;margin-top:var(--s3)}.tok span{display:block;font-family:var(--sans);letter-spacing:0;text-transform:none;color:#fff;font-weight:600;margin-top:.2rem}
 .hero .tok{color:var(--ochre)}.hero .tok span{color:#1b2038}
 
@@ -624,7 +624,7 @@ html.rmx .ann .al,html.lb .ann .al{animation:none;stroke-dashoffset:0}
 .pbody{border:1px solid var(--line);background:#fff;padding:1rem 1.2rem}
 .pbody h3{font-size:1.15rem;margin-bottom:.6rem}
 .pbody dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.8rem 1.5rem}
-.pbody dt{font:600 .62rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ochre)}
+.pbody dt{font:600 .62rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ochre-ink)}
 .pbody dd{margin:.2rem 0 0;font-size:.94rem;color:var(--slate)}
 
 /* ---------- two column lists ---------- */
@@ -899,3 +899,11 @@ html[data-theme=dark] :is(.opt,.how,.pfacts span,th){color:#B6C0DC}
 ::placeholder{color:#5A6378;opacity:1}
 html[data-theme=dark] ::placeholder{color:#A3AEC8}
 @media(prefers-color-scheme:dark){html:not([data-theme=light]) ::placeholder{color:#A3AEC8}}
+
+/* brief builder: progress and Back / Next */
+.bprogwrap{display:flex;align-items:center;gap:.7rem;margin:.2rem 0 .8rem}
+.bprogwrap progress{flex:1;height:.55rem;accent-color:var(--navy)}
+.bprog{margin:0;font:600 .72rem var(--mono);color:var(--slate);white-space:nowrap}
+.bnav{display:flex;gap:.5rem;margin:.2rem 0 .8rem}
+html[data-theme=dark] .bprog{color:#B6C0DC}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) .bprog{color:#B6C0DC}}
