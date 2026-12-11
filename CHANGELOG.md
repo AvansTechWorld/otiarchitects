@@ -9,6 +9,10 @@
   the pages, not to anchors.
 - The sheet index strip is now sticky and keeps the page gutters, so the first sheet is no longer
   clipped at the window edge. The open sheet keeps its filled state.
+- On a phone, the sticky sheet index sat under the sticky header, which hid its label and the top
+  half of every tile. The strip now starts below the header while the header is shown, and returns
+  to the top when the header tucks away. The strip also scrolls the open sheet's tile into view,
+  because the twelfth tile was off screen on a 390 px wide phone.
 - The Tok Pisin line was removed from the home hero and from the closing block on every page, as
   the brief asked. No Tok Pisin copy is published.
 - The build now fails when a page is missing the shared header, footer, skip link, display settings,

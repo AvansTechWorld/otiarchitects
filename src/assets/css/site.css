@@ -573,6 +573,8 @@ html.rmx .ann .al,html.lb .ann .al{animation:none;stroke-dashoffset:0}
 .ss .sh span{font:700 .9rem var(--mono)}.ss .sh i{font:500 .55rem var(--mono);font-style:normal;letter-spacing:.08em;color:var(--mute)}
 .ss .sh:hover{border-color:var(--navy)}
 .ss .sh.on{background:var(--navy);border-color:var(--navy);color:#fff}.ss .sh.on i{color:var(--sky)}
+/* the header stays above the strip, so the strip starts below it while the header is shown */
+@supports selector(:has(*)){body:has(header.top:not(.hid)) .sheetstrip{top:var(--hdr,0px)}}
 
 /* ---------- project record ---------- */
 .tb{grid-template-columns:1.5fr .9fr 1.1fr .8fr 1fr auto;align-items:stretch}

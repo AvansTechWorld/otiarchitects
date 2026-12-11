@@ -10,6 +10,13 @@ if(b&&n){
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&n.classList.contains('open')){setMenu(false);b.focus()}});
  window.addEventListener('resize',function(){if(window.innerWidth>960&&n.classList.contains('open'))setMenu(false)},{passive:true})}
 var h=$('header.top');if(h){var f=function(){h.classList.toggle('sc',window.scrollY>8)};f();window.addEventListener('scroll',f,{passive:true})}
+/* ---------- sheet index strip ---------- */
+/* a sticky strip must start below the sticky header, and show the current tile */
+if(h){var mh=function(){root.style.setProperty('--hdr',h.offsetHeight+'px')};mh();
+ window.addEventListener('resize',mh,{passive:true});
+ if(window.ResizeObserver)new ResizeObserver(mh).observe(h)}
+var strip=$('.ss');if(strip){var onTile=$('.sh.on',strip);
+ if(onTile)strip.scrollLeft=onTile.offsetLeft-(strip.clientWidth-onTile.offsetWidth)/2}
 
 /* ---------- projects: filter chips + image/index views ---------- */
 var chips=$$('.chip[data-f]'),items=$$('.grid .card,.idx .row');
