@@ -1,30 +1,51 @@
 [
   {
     "title": "Pre-design",
-    "text": "Project brief and scope development, site surveys and reports."
+    "text": "Project brief and scope development, site surveys and reports.",
+    "you": "Site details and what you want to build.",
+    "deliver": "Project brief and scope development, site surveys and reports.",
+    "decision": "Agree the brief and the scope."
   },
   {
     "title": "Schematic design",
-    "text": "Site measurements and preliminary concept design."
+    "text": "Site measurements and preliminary concept design.",
+    "you": "Feedback on the first drawings.",
+    "deliver": "Site measurements and preliminary concept design.",
+    "decision": "Choose the concept."
   },
   {
     "title": "Design development",
-    "text": "Coordination with engineers and building consultants."
+    "text": "Coordination with engineers and building consultants.",
+    "you": "Decisions on layout, materials and services.",
+    "deliver": "Coordination with engineers and building consultants.",
+    "decision": "Freeze the design for documentation."
   },
   {
     "title": "Contract documentation",
-    "text": "Construction drawings and building material specifications."
+    "text": "Construction drawings and building material specifications.",
+    "you": "Confirmation of the final specification.",
+    "deliver": "Construction drawings and building material specifications.",
+    "decision": "Sign off the documents for approval and tender."
   },
   {
     "title": "Statutory approvals",
-    "text": "Planning and building approvals."
+    "text": "Planning and building approvals.",
+    "you": "Owner and site documents.",
+    "deliver": "Planning and building approvals.",
+    "decision": "Respond to authority comments."
   },
   {
     "title": "Tender and negotiation",
-    "text": "Tender process, negotiation and contract administration."
+    "text": "Tender process, negotiation and contract administration.",
+    "you": "Approval of the tender list and budget.",
+    "deliver": "Tender process, negotiation and contract administration.",
+    "decision": "Award the contract."
   },
   {
     "title": "Project management",
-    "text": "Site supervision through to handover."
+    "text": "Site supervision through to handover.",
+    "you": "Timely decisions on site.",
+    "deliver": "Site supervision through to handover.",
+    "decision": "Practical completion and handover."
   }
 ]

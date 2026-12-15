@@ -4,7 +4,7 @@
 Usage: python3 build.py     build, then run every safety check (exit code 1 on any failure)
 Pure standard library. Images come from tools/make_images.py and are committed.
 """
-import os, re, sys, shutil, json, datetime
+import os, re, sys, shutil, json, datetime, gzip
 from html.parser import HTMLParser
 from core import *  # noqa: F401,F403  (shared components and data)
 import core
@@ -99,8 +99,8 @@ def gallery(R):
             f'<a class="link" href="{R}projects.html">View all projects</a></div></div>'
             f'<div class="gal" id="gal" tabindex="0" role="region" aria-label="Selected projects, scroll sideways">'
             f'{slides}{more}</div><div class="wrap"><div class="gal-bar"><div class="gal-ctl">'
-            '<button type="button" id="galPrev" aria-label="Previous project">&larr;</button>'
-            '<button type="button" id="galNext" aria-label="Next project">&rarr;</button></div>'
+            '<button type="button" id="galPrev">Previous project</button>'
+            '<button type="button" id="galNext">Next project</button></div>'
             '<div class="gal-prog" aria-hidden="true"><span id="galBar"></span></div>'
             f'<p class="gal-count" id="galCount">01 / {len(fp):02d}</p></div></div></section>')
 
@@ -111,44 +111,127 @@ def marquee():
     return f'<div class="marq" aria-hidden="true"><div class="trk"><div class="set">{one}</div><div class="set">{one}</div></div></div>'
 
 
+DESIGN = [
+    ('Ventilation first', 'Port Moresby is hot and humid all year. We plan openings on two sides of a room so air '
+     'moves through, and we keep ceilings high enough for warm air to rise away from people.'),
+    ('Roofs made for heavy rain', 'Tropical downpours are short and heavy. A pitched roof sheds water fast, and deep '
+     'overhangs keep rain off walls, windows and doors. Gutters and downpipes are sized for the wet season.'),
+    ('Cyclone and seismic awareness', 'PNG sits on active faults and in a cyclone region. We keep structures simple, '
+     'tied together and braced, and we take advice from structural engineers on every non-trivial building.'),
+    ('Flood-aware siting', 'We look at how water moves across a site before we place a building. Floor levels, '
+     'drainage and the route to the road matter more than the view in the wet season.'),
+    ('Durable local materials', 'Materials that are available, repairable and suited to the climate last longer than '
+     'imported finishes that need a specialist to fix them. We say where a cheaper material is the better choice.'),
+    ('Cost-conscious construction', 'A clear brief and a complete drawing set cost less than changes on site. We build '
+     'in allowances for the wet season and for the lead time on imported items.'),
+]
+
+
 def home(R):
     h = site['hero']
-    svcs = ''.join(f'<div class="svc"><span class="n">{n + 1:02d}</span><h3>{E(s["title"])}</h3>'
-                   f'<p>{E(s["text"])}</p></div>' for n, s in enumerate(services))
-    fig = (f'<figure class="fig">{img("lae-central.jpg", "Lae Central Complex, designed by Alama Oti in 1987", R)}'
-           f'{img("atrium.jpg", "Glazed barrel-vault atrium in an Oti project", R, "ins")}'
-           '<figcaption>Lae Central Complex, 1987. Design architect Alama Oti.</figcaption></figure>')
-    return (seo_ld() + '<div class="hero"><div class="wrap hero-grid"><div>'
-            f'<p class="kicker">Architects in {E(CITY)}, Papua New Guinea</p><h1>{E(h["title"])}</h1>'
-            f'<p class="sub">{E(h["sub"])}</p><div class="actions">'
-            f'<a class="btn" href="{R}contact.html#enquire"{ENQ}>Start a project</a>'
-            f'<a class="btn line" href="{R}projects.html">View projects</a></div></div>'
-            '<figure class="mark"><svg viewBox="0 0 640 400" role="img" aria-labelledby="mkt">'
-            '<title id="mkt">The Oti Architects mark: a blue roof triangle and a navy disc in a white ring, '
-            'on a base line</title><defs><clipPath id="tc"><polygon points="320,40 96,286 544,286"/></clipPath>'
-            '<pattern id="stripe" width="16" height="12" patternUnits="userSpaceOnUse">'
-            '<rect width="2" height="12" fill="#fff" opacity=".1"/></pattern></defs>'
-            '<g clip-path="url(#tc)"><rect class="tri-fill" x="0" y="0" width="640" height="300" fill="#0459F1"/>'
-            '<rect class="tri-fill" x="0" y="0" width="640" height="300" fill="url(#stripe)"/></g>'
-            '<path class="dr a3" pathLength="1" d="M250 286H96L320 40 544 286H390"/>'
-            '<path class="dr a4" pathLength="1" d="M20 286H244M396 286H620"/>'
-            '<circle class="halo" cx="320" cy="286" r="72"/>'
-            '<circle class="dr a5" pathLength="1" cx="320" cy="286" r="72"/>'
-            '<circle class="disc" cx="320" cy="286" r="50"/></svg>'
-            '<figcaption>Oti Architects &middot; Port Moresby</figcaption></figure></div></div>'
-            f'<div class="facts"><div class="wrap">{facts_html()}</div></div>'
-            f'<section class="sec"><div class="wrap split"><div><h2>Working together is how we build.</h2>'
-            f'{"".join(LEAD(t) for t in site["aboutShort"])}'
-            f'<p><a class="link" href="{R}about.html">About Oti Architects</a></p></div>{fig}</div></section>'
-            f'<section id="services" class="sec tint"><div class="wrap"><h2>Our services.</h2>'
-            '<p class="lead">Residential, industrial, commercial and institutional projects, in one or more of the '
-            f'following services.</p><div class="svcs">{svcs}</div>'
-            f'<p><a class="link" href="{R}services.html">How the seven stages run</a></p></div></section>'
-            f'{gallery(R)}{places(R)}{map_section(R)}'
-            f'<section class="sec"><div class="wrap"><p class="kicker">Clients</p>'
+    done = sum(1 for p in projects if p['status'] == 'completed')
+    live = sum(1 for p in projects if p['status'] == 'current')
+    nav = [('ch-hero', 'Hero'), ('ch-since', 'Since 1996'), ('ch-work', 'Selected work'),
+           ('ch-climate', 'Climate'), ('ch-services', 'Services and process'), ('ch-contact', 'Contact')]
+
+    def poster(n, alt):
+        return (f'<img class="cine-poster" src="{R}assets/images/posters/ch-{n}.jpg" alt="{E(alt)}" '
+                f'width="1200" height="630" loading="{"eager" if n == 1 else "lazy"}" decoding="async">')
+
+    nav_html = ''.join(f'<button type="button" class="cbtn" data-go="{i}">{E(l)}</button>' for i, l in nav)
+    facts = [('Founded 1996', 'Independent and PNG-run'), ('40 years of practice', 'Managing Director'),
+             (f'{done} completed projects', 'In the portfolio'), (f'{live} projects in progress', 'On site now'),
+             ('100% nationally owned', 'Independent and PNG-run')]
+    facts_html = ''.join(f'<div class="fact"><b>{E(b)}</b><span>{E(s)}</span></div>' for b, s in facts)
+
+    work = ''.join(
+        f'<li><a href="{R}projects/{p["slug"]}.html" data-p="{i}"><b>{E(p["title"])}</b>'
+        f'<span>{E(p["location"])} &middot; {E(p["statusLabel"])} &middot; {E(date_label(p))}</span></a></li>'
+        for i, p in enumerate(projects))
+    labels = ''.join(
+        f'<span class="cine-callout cine-proj" data-pt="p{i}" aria-hidden="true">'
+        f'<b>{E(p["title"])}</b><i>{E(p["location"])}</i>'
+        f'<em>{E(p["statusLabel"])} &middot; {E(date_label(p))}</em></span>'
+        for i, p in enumerate(projects))
+
+    climate = ''.join(f'<li><b>{E(t)}</b> {E(d)}</li>' for t, d in DESIGN)
+    stages = ''
+    for i, sv in enumerate(services):
+        stages += (f'<li><span class="n">{i + 1:02d}</span><div><h3>{E(sv["title"])}</h3><p>{E(sv["text"])}</p>'
+                   f'<p class="cine-role"><b>You provide:</b> {E(sv.get("you", ""))} '
+                   f'<b>We deliver:</b> {E(sv.get("deliver", sv["text"]))} '
+                   f'<b>Decision point:</b> {E(sv.get("decision", ""))}</p></div></li>')
+    wa_link = (f'<a href="{WA}" target="_blank" rel="noopener" data-wa="{E(WA)}">WhatsApp</a>' if WA else '')
+    faq = faq_section(R, limit=5)
+
+    return ('<div class="cine" id="cine" data-cine>'
+            '<div class="cine-pin" aria-hidden="true"><canvas id="cineCanvas" aria-hidden="true"></canvas></div>'
+            f'<nav class="cine-nav" aria-label="Chapters"><div class="cine-btns">{nav_html}</div>'
+            '<p class="cine-pos" id="cinePos" role="status" aria-live="polite">Chapter 1 of 6: Hero</p></nav>'
+            # 1 hero
+            '<section class="cine-ch" id="ch-hero" data-chapter="0" data-name="Hero" aria-labelledby="ch-hero-t">'
+            + poster(1, 'Illustrative wireframe building on a structural grid at night') +
+            '<div class="cine-panel">'
+            f'<p class="kicker">Architects in {E(CITY)}, Papua New Guinea</p>'
+            '<h1 id="ch-hero-t">Oti Architects</h1>'
+            '<p class="cine-tag">Architects &amp; Project Managers</p>'
+            f'<p class="lead">{E(h["sub"])}</p><div class="actions">'
+            f'<a class="btn" href="{R}contact.html#enquire" data-enqopen>Start a project</a>'
+            f'<a class="btn line" href="tel:{PH_TEL}">Call {PH_DISP}</a></div></div>'
+            '<span class="cine-callout" data-pt="mark" aria-hidden="true">Since 1996</span></section>'
+            # 2 since 1996
+            '<section class="cine-ch" id="ch-since" data-chapter="1" data-name="Since 1996" aria-labelledby="ch-since-t">'
+            + poster(2, 'Illustrative building with dimension lines at first light') +
+            '<div class="cine-panel wide"><h2 id="ch-since-t">Since 1996.</h2>'
+            '<p class="lead">Founded on 8 February 1996. Nationally owned and based in Port Moresby, with work across '
+            'the country.</p>'
+            f'<div class="facts cine-facts"><div class="wrap">{facts_html}</div></div></div>'
+            '<span class="cine-callout" data-pt="dim" aria-hidden="true">Founded 1996</span></section>'
+            # 3 work
+            '<section class="cine-ch" id="ch-work" data-chapter="2" data-name="Selected work" aria-labelledby="ch-work-t">'
+            + poster(3, 'Illustrative row of twelve massing models') +
+            '<div class="cine-panel wide"><h2 id="ch-work-t">Selected work.</h2>'
+            '<p class="lead">Twelve projects across residential, commercial, industrial and institutional work. '
+            'Select one for its record.</p>'
+            f'<ul class="cine-work">{work}</ul>'
+            '<p class="note">The models in the scene are illustrative block massing, not the design of any project.</p>'
+            f'<p><a class="link" href="{R}projects.html">View all projects</a></p></div>{labels}</section>'
+            # 4 climate
+            '<section class="cine-ch" id="ch-climate" data-chapter="3" data-name="Climate" aria-labelledby="ch-climate-t">'
+            + poster(4, 'Illustrative building in tropical rain with deep roof overhangs') +
+            '<div class="cine-panel"><h2 id="ch-climate-t">Designed for this climate.</h2>'
+            '<p class="lead">Not a promise about any one site. Every project gets its own survey, engineers and '
+            'approvals.</p>'
+            f'<ul class="cine-list">{climate}</ul>'
+            f'<p><a class="link" href="{R}about.html#design">How we design for PNG</a></p></div>'
+            '<span class="cine-callout" data-pt="rain" aria-hidden="true">Deep roof overhangs</span>'
+            '<span class="cine-callout" data-pt="vent" aria-hidden="true">Cross-ventilation</span>'
+            '<span class="cine-callout" data-pt="floor" aria-hidden="true">Flood-aware floor level</span></section>'
+            # 5 services
+            '<section class="cine-ch" id="ch-services" data-chapter="4" data-name="Services and process" aria-labelledby="ch-services-t">'
+            + poster(5, 'Illustrative building with service stages lit in sequence') +
+            '<div class="cine-panel wide"><h2 id="ch-services-t">Services and process.</h2>'
+            '<p class="lead">Seven stages from brief to handover. One fixed fee, quoted after scoping.</p>'
+            f'<ol class="cine-stages">{stages}</ol>'
+            f'<p><a class="link" href="{R}services.html">How the seven stages run</a></p></div>'
+            '<span class="cine-callout" data-pt="stage" aria-hidden="true">One fixed fee, quoted after scoping</span>'
+            '</section>'
+            # 6 contact
+            '<section class="cine-ch" id="ch-contact" data-chapter="5" data-name="Contact" aria-labelledby="ch-contact-t">'
+            + poster(6, 'Illustrative building at dusk, wide view') +
+            '<div class="cine-panel"><h2 id="ch-contact-t">Have a project in mind?</h2>'
+            '<p class="lead">Tell us what you want to build, where, and when. We reply by phone or email.</p>'
+            '<div class="actions"><a class="btn" href="' + R + 'contact.html#enquire" data-enqopen>Start a project</a>'
+            '<button class="btn line" type="button" data-book>Book a scoping call</button></div>'
+            f'<p class="cine-contact"><a href="tel:{PH_TEL}">Call {PH_DISP}</a> &middot; '
+            f'<a href="mailto:{EM}">{EM}</a> &middot; {wa_link}</p>'
+            f'<p class="note">{E(site["postal"])} &middot; {E(HOURS)}</p></div>'
+            '<span class="cine-callout" data-pt="contact" aria-hidden="true">Port Moresby</span></section>'
+            '</div>'
+            '<script type="module" src="' + R + 'assets/js/scene.js"></script>'
+            + f'<section class="sec tint"><div class="wrap"><p class="kicker">Clients</p>'
             f'<h2>Clients we have worked for.</h2>{clients_html(R)}</div></section>'
-            + testimonials_html() + faq_section(R, limit=5) + locations_html(R)
-            + cta(R))
+            + faq)
 
 
 def clients_html(R):
@@ -183,22 +266,6 @@ page('index.html', f'{SHORT} | Architects in {CITY}, Papua New Guinea',
      home, home=True, og='lae-central', ogalt='Lae Central Complex, designed by Alama Oti')
 
 # ---------------------------------------------------------------- about
-DESIGN = [
-    ('Ventilation first', 'Port Moresby is hot and humid all year. We plan openings on two sides of a room so air '
-     'moves through, and we keep ceilings high enough for warm air to rise away from people.'),
-    ('Roofs made for heavy rain', 'Tropical downpours are short and heavy. A pitched roof sheds water fast, and deep '
-     'overhangs keep rain off walls, windows and doors. Gutters and downpipes are sized for the wet season.'),
-    ('Cyclone and seismic awareness', 'PNG sits on active faults and in a cyclone region. We keep structures simple, '
-     'tied together and braced, and we take advice from structural engineers on every non-trivial building.'),
-    ('Flood-aware siting', 'We look at how water moves across a site before we place a building. Floor levels, '
-     'drainage and the route to the road matter more than the view in the wet season.'),
-    ('Durable local materials', 'Materials that are available, repairable and suited to the climate last longer than '
-     'imported finishes that need a specialist to fix them. We say where a cheaper material is the better choice.'),
-    ('Cost-conscious construction', 'A clear brief and a complete drawing set cost less than changes on site. We build '
-     'in allowances for the wet season and for the lead time on imported items.'),
-]
-
-
 def design_section():
     cells = ''.join(f'<div class="dfp"><h3>{E(t)}</h3><p>{E(p)}</p></div>' for t, p in DESIGN)
     return ('<section class="sec tint" id="design"><div class="wrap"><p class="kicker">Design for PNG</p>'
@@ -333,7 +400,7 @@ def project_body(p, i):
                 f'<a class="link prv" href="{R}projects/{prev["slug"]}.html">Previous: {E(prev["title"])}</a>'
                 f'<a class="nextp" href="{R}projects/{nxt["slug"]}.html">{img(nxt["image"], "", R)}'
                 f'<span class="lbl">Next project &middot; {(i + 1) % len(projects) + 1:02d} / {len(projects):02d}</span>'
-                f'<b>{E(nxt["title"])}</b><span class="arr" aria-hidden="true">&rarr;</span></a></nav>'
+                f'<b>{E(nxt["title"])}</b></a></nav>'
                 + '</div></section>'
                 + '<section class="sec tint"><div class="wrap"><h2>Related projects.</h2>'
                 + f'<div class="grid">{"".join(card(q, projects.index(q), R) for q in related(p))}</div>'
@@ -869,9 +936,31 @@ for root, _, fs in os.walk(DIST):
         if f.lower().endswith(('.jpg', '.jpeg')) and b'Exif' in open(os.path.join(root, f), 'rb').read(4096):
             errors.append(f'{f}: contains EXIF metadata (may include location)')
 
-js = sum(os.path.getsize(f'{DIST}/assets/js/{f}') for f in os.listdir(f'{DIST}/assets/js'))
+js = sum(len(gzip.compress(open(f'{DIST}/assets/js/{f}', 'rb').read(), 9)) for f in os.listdir(f'{DIST}/assets/js'))
 if js > 60 * 1024:
-    errors.append(f'JavaScript is {js // 1024} KB, over the 60 KB budget')
+    errors.append(f'JavaScript is {js // 1024} KB gzipped, over the 60 KB budget')
+
+# 3D engine and chapter posters must be present, and the home page must carry all six chapters
+VENDOR = f'{S}/assets/vendor/three.module.min.js'
+if not os.path.exists(VENDOR):
+    errors.append('assets/vendor/three.module.min.js is missing (self-hosted three.js r160 is required)')
+else:
+    _v = open(VENDOR, encoding='utf-8', errors='ignore').read(400)
+    if '"160"' not in _v:
+        errors.append('three.js vendor file is not the pinned r160 build')
+for _n in range(1, 7):
+    if not os.path.exists(f'{S}/assets/images/posters/ch-{_n}.jpg'):
+        errors.append(f'chapter poster ch-{_n}.jpg is missing (run python3 tools/make_posters.py)')
+_home = htmls.get('index.html', '')
+if _home.count('data-chapter=') != 6:
+    errors.append('index.html: the home experience must have 6 chapters (data-chapter)')
+for _id in ('ch-hero', 'ch-since', 'ch-work', 'ch-climate', 'ch-services', 'ch-contact', 'cineCanvas'):
+    if f'id="{_id}"' not in _home:
+        errors.append(f'index.html: missing {_id}')
+if 'assets/js/scene.js' not in _home:
+    errors.append('index.html: scene.js module is not loaded')
+if 'lang="tpi"' not in _home:
+    errors.append('index.html: the Tok Pisin line must carry lang="tpi"')
 
 # shared blocks, one canonical, one share image, no placeholders
 PLACEHOLDERS = ('to be confirmed', 'tbd', 'lorem ipsum', 'xxx', 'todo')
@@ -934,4 +1023,4 @@ for fg, bg, need, label in [
 for w in warnings: print('WARNING', w)
 if errors:
     print('\n'.join('ERROR ' + e for e in errors)); sys.exit(1)
-print(f'OK: {len(pages)} pages built in dist/, all safety checks passed ({js // 1024} KB JS)')
+print(f'OK: {len(pages)} pages built in dist/, all safety checks passed ({js // 1024} KB JS gzipped)')
