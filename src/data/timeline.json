@@ -1,0 +1,331 @@
+{
+  "version": 1,
+  "title": "A year in three places",
+  "note": "Director's cut for the home film. Edit this file to change camera moves, light, sky, rain, wind, water, vegetation and callouts. scene.js reads it at load. Values are indicative art direction, not measurements of any site.",
+  "keyframeNote": "t is the scroll position from 0 to 1. cam and look are world units. fov is vertical focal angle in degrees. sun elevation and azimuth are degrees. callouts name the DOM labels shown in that chapter. rain and wind are multipliers on the place and season look; water and veg are optional overrides; sky overrides the place sky for that chapter.",
+  "places": {
+    "pom": {
+      "name": "Port Moresby",
+      "skyTop": "#2f5f9e",
+      "skyHorizon": "#d9e6f2",
+      "fog": "#cfdbe6",
+      "fogNear": 34,
+      "fogFar": 150,
+      "ground": "#b08a4a",
+      "grass": "#c9a55c",
+      "canopy": "#7a7d3a",
+      "water": "#3d7f86",
+      "hemiSky": "#bcd4ff",
+      "hemiGround": "#7a5a2e",
+      "hemiInt": 0.8,
+      "sunColor": "#fff1d6",
+      "sunInt": 2.0,
+      "exposure": 1.0,
+      "rain": 0.0,
+      "wind": 0.6,
+      "waterLevel": -0.9,
+      "veg": 0.35,
+      "cloud": 0.25,
+      "mist": 0.0
+    },
+    "lae": {
+      "name": "Lae",
+      "skyTop": "#4d6f6a",
+      "skyHorizon": "#c9d6c6",
+      "fog": "#b9c9b6",
+      "fogNear": 16,
+      "fogFar": 90,
+      "ground": "#3f6b45",
+      "grass": "#4f8a52",
+      "canopy": "#2f6b3c",
+      "water": "#4a8a7e",
+      "hemiSky": "#d6ead6",
+      "hemiGround": "#35502f",
+      "hemiInt": 0.85,
+      "sunColor": "#f4f1dc",
+      "sunInt": 1.2,
+      "exposure": 0.95,
+      "rain": 0.7,
+      "wind": 0.3,
+      "waterLevel": -0.5,
+      "veg": 1.0,
+      "cloud": 0.7,
+      "mist": 0.6
+    },
+    "daru": {
+      "name": "Daru",
+      "skyTop": "#3a6ea8",
+      "skyHorizon": "#d9e9ea",
+      "fog": "#cfe3e2",
+      "fogNear": 40,
+      "fogFar": 190,
+      "ground": "#c2a878",
+      "grass": "#b7a76a",
+      "canopy": "#6f8f62",
+      "water": "#2f7f8c",
+      "hemiSky": "#cfe6ff",
+      "hemiGround": "#8a7a55",
+      "hemiInt": 0.9,
+      "sunColor": "#fff6e2",
+      "sunInt": 2.1,
+      "exposure": 1.05,
+      "rain": 0.35,
+      "wind": 0.5,
+      "waterLevel": -0.1,
+      "veg": 0.25,
+      "cloud": 0.45,
+      "mist": 0.15
+    }
+  },
+  "seasons": {
+    "dry": {
+      "label": "Dry season",
+      "rainMul": 0.0,
+      "cloudMul": 0.4,
+      "windMul": 1.0,
+      "vegMul": 0.72,
+      "sunMul": 1.06,
+      "skyTint": "#f2d7a6",
+      "tintAmount": 0.14
+    },
+    "wet": {
+      "label": "Wet season",
+      "rainMul": 1.5,
+      "cloudMul": 1.35,
+      "windMul": 0.75,
+      "vegMul": 1.08,
+      "sunMul": 0.72,
+      "skyTint": "#5b6b82",
+      "tintAmount": 0.4
+    }
+  },
+  "keyframes": [
+    {
+      "t": 0.0,
+      "chapter": "hero",
+      "cam": [
+        -4.5,
+        5.4,
+        22
+      ],
+      "look": [
+        0,
+        3.4,
+        0
+      ],
+      "fov": 40,
+      "sun": {
+        "el": -3,
+        "az": 110
+      },
+      "callouts": [
+        "mark"
+      ],
+      "rain": 0.0,
+      "wind": 0.4,
+      "water": null,
+      "veg": null,
+      "sky": {
+        "top": "#070C22",
+        "horizon": "#1a2a5e",
+        "fog": "#0b1430"
+      }
+    },
+    {
+      "t": 0.143,
+      "chapter": "since",
+      "cam": [
+        -2.0,
+        3.6,
+        13.5
+      ],
+      "look": [
+        0,
+        3.0,
+        0
+      ],
+      "fov": 40,
+      "sun": {
+        "el": 16,
+        "az": 105
+      },
+      "callouts": [
+        "dim"
+      ],
+      "rain": 0.0,
+      "wind": 0.5,
+      "water": null,
+      "veg": null,
+      "sky": {
+        "top": "#25356e",
+        "horizon": "#7ea3cf",
+        "fog": "#5a6f95"
+      }
+    },
+    {
+      "t": 0.286,
+      "chapter": "pom",
+      "cam": [
+        7.5,
+        3.4,
+        11.5
+      ],
+      "look": [
+        0,
+        2.8,
+        0
+      ],
+      "fov": 42,
+      "sun": {
+        "el": 64,
+        "az": 95
+      },
+      "callouts": [
+        "rain",
+        "vent",
+        "floor"
+      ],
+      "rain": 1.0,
+      "wind": 0.7,
+      "water": null,
+      "veg": null
+    },
+    {
+      "t": 0.429,
+      "chapter": "lae",
+      "cam": [
+        -8.5,
+        4.2,
+        9.5
+      ],
+      "look": [
+        0,
+        3.0,
+        0
+      ],
+      "fov": 44,
+      "sun": {
+        "el": 48,
+        "az": 60
+      },
+      "callouts": [
+        "rain",
+        "vent"
+      ],
+      "rain": 1.0,
+      "wind": 0.5,
+      "water": null,
+      "veg": null
+    },
+    {
+      "t": 0.571,
+      "chapter": "daru",
+      "cam": [
+        -1.5,
+        3.4,
+        18
+      ],
+      "look": [
+        0,
+        2.2,
+        6
+      ],
+      "fov": 38,
+      "sun": {
+        "el": 70,
+        "az": 120
+      },
+      "callouts": [
+        "floor",
+        "tide"
+      ],
+      "rain": 1.0,
+      "wind": 0.6,
+      "water": null,
+      "veg": null
+    },
+    {
+      "t": 0.714,
+      "chapter": "brace",
+      "cam": [
+        4.5,
+        3.2,
+        10.5
+      ],
+      "look": [
+        0,
+        2.6,
+        0
+      ],
+      "fov": 40,
+      "sun": {
+        "el": 55,
+        "az": 135
+      },
+      "callouts": [
+        "brace"
+      ],
+      "rain": 0.15,
+      "wind": 0.4,
+      "water": null,
+      "veg": null
+    },
+    {
+      "t": 0.857,
+      "chapter": "services",
+      "cam": [
+        -3.4,
+        4.0,
+        11.5
+      ],
+      "look": [
+        0,
+        2.8,
+        0
+      ],
+      "fov": 42,
+      "sun": {
+        "el": 38,
+        "az": 150
+      },
+      "callouts": [
+        "stage"
+      ],
+      "rain": 0.0,
+      "wind": 0.3,
+      "water": null,
+      "veg": null
+    },
+    {
+      "t": 1.0,
+      "chapter": "contact",
+      "cam": [
+        0,
+        5.6,
+        27
+      ],
+      "look": [
+        0,
+        2.6,
+        0
+      ],
+      "fov": 40,
+      "sun": {
+        "el": 5,
+        "az": 255
+      },
+      "callouts": [
+        "contact"
+      ],
+      "rain": 0.1,
+      "wind": 0.4,
+      "water": null,
+      "veg": null,
+      "sky": {
+        "top": "#2c1a42",
+        "horizon": "#8c485a",
+        "fog": "#4a2c3e"
+      }
+    }
+  ]
+}

@@ -39,11 +39,42 @@ new pages disagreed. Items marked **Needs client** are flagged, not silently cha
 | 31 | Logo wordmark used capitals in the artwork | **Needs client** | Wordmark reads `Oti Architects` in the live lockups; keep capitals only if the client confirms a deliberate logotype | Flagged in `docs/client-to-confirm.md` |
 | 32 | No real drawings or models for 3D chapters | **Needs client** | Generic massing labelled "Illustrative model"; model is not presented as any project's design | Flagged in `docs/client-to-confirm.md` |
 
+| 33 | Home had six chapters; Lae, Daru and "Built to stand" had no chapter of their own and Port Moresby projects were lumped into "Selected work" | **Fixed** | Eight chapters: `ch-hero`, `ch-since`, `ch-pom`, `ch-lae`, `ch-daru`, `ch-brace`, `ch-services`, `ch-contact`; projects listed by place (9 Port Moresby, 1 Lae, 2 Daru) | Build requires 8 `data-chapter` sections and their ids; browser check showed "Chapter 3 of 8: Port Moresby" through "Chapter 8 of 8" |
+| 34 | Camera path, sky stops, rain and sun were hard-coded in `scene.js`; editors could not change the film | **Fixed** | `src/data/timeline.json` holds place and season looks and 8 keyframes (scroll, cam, look-at, fov, sun el/az, rain, wind, water, veg, sky, callouts); embedded as `#cineTimeline` and copied to `dist/assets/data/timeline.json` | Build validates 8 keyframes and all required fields; scene reads the embedded timeline |
+| 35 | No climate lens: no place or season control, no time of day, no tide, no compare, no "How the building responds" panel | **Fixed** | Place tabs, "Show dry season" / "Show wet season" buttons, time of day and tide sliders with text values, Compare checkbox with second place, response panels for every place and season ending "Not a promise about any one site."; scroll picks place and season, Port Moresby flips dry to wet mid-chapter | Browser check: place/season clicks updated state, response titles and all four panels; compare split into two viewports and two panels; debug overlay confirmed keyframe and look |
+| 36 | No climate figures on the site; no sources, dates or "indicative" labels; no build gate on climate claims | **Fixed** | `content/climate.json` (places, seasons, national figures, sources, dates, caveats, ground principles); "Sources and notes" panel under the film; `docs/climate-sources.md`; figures labelled indicative | Build fails a figure without a value, source or date, an unknown source id, a response without copy, or guarantee wording; all figures pass |
+| 37 | Earthquakes not addressed; no braced view or controlled shake | **Fixed** | Chapter 6 "Built to stand" with general principles, "Show how it is braced" (bracing, roof ties, load paths), explicit "Show gentle ground shake" with a Stop button, and a still alternative | Browser check: braced and shake state toggled on press, Stop hidden until shaking, shake off after Stop; reduced motion disables the shake and leaves the poster and text |
+| 38 | 3D always loaded for every visitor: no quality tiers, no data saver or slow-connection gate, no remembered choice | **Fixed** | Display Quality select (Auto, High, Medium, Low); Low = poster stills only; the scene loads only after first paint on fast connections, else a "Load the 3D tour (about 0.9 MB)" button; choice remembered in `localStorage` (`oti-3d`) | Browser check: Low tier loaded only `boot.js` and `app.js` (no `scene.js`, no three.js) and showed posters; reduced motion loaded no 3D; High loaded the scene after first paint |
+| 39 | Fallback was six JPEG posters, one per chapter, not per place, and not within the per-file limit | **Fixed** | 24 WebP stills, 8 chapters by 3 places, 4 to 10 KB each (limit 60 KB), 1200 x 630; swapped live by the lens | Build fails a missing poster or one over 60 KB; poster swap checked in the browser |
+| 40 | No sound option | **Fixed** | Three synthesised 14 s loops as Opus in Ogg (`assets/audio/pom|lae|daru.ogg`, 41 to 52 KB each); Sound toggle in the Display menu, off by default, never autoplays, follows the place, visible on/off state | Build fails audio over 150 KB; browser check: Sound on set `aria-pressed`, loaded `daru.ogg` and played; Sound off paused it |
+| 41 | No way to inspect frame time or draw calls | **Fixed** | `?debug` overlay shows frame time, draw calls, current keyframe and chapter progress, place, season, pixel ratio and fps | Browser check on `index.html?debug` showed "frame … ms · calls 19 to 23 · keyframe 3/8 (pom, 0.33)" |
+| 42 | The wordmark and small labels rendered in capitals through CSS (`text-transform: uppercase`) even where the HTML read "Oti Architects"; the header showed "OTI ARCHITECTS" | **Fixed** | CSS casing overrides: wordmark reads "Oti Architects", labels read in sentence case | Screenshot of contact page header shows "Oti Architects"; CSS review |
+| 43 | The three requested climate articles were missing; publish and review dates were always the build date | **Fixed** | Added "Building for the wet season in Port Moresby", "Building in Lae's rainforest climate" and "Building on Daru's low coast", each general practice with published and last-reviewed dates and a sources list; dates come from `content/insights.json` | Build output: 6 insight pages; `34 pages built`; Article schema uses the data dates |
+| 44 | Chapter progress assumed equal chapter heights, so the camera keyframe drifted from the chapter on screen once one chapter was taller | **Fixed** | Progress is measured from the real chapter sections in `scene.js` and `app.js`; Port Moresby chapter activates "wet" at 55% of its height | Browser check at chapter 3 (dry, wet), Lae and Daru: nav label, highlight, debug keyframe and look agreed at each stop |
+| 45 | Service worker cached only `offline.html`; posters, app files and the loaded tier were refetched | **Fixed** | `sw.js` v2 precaches the shell and default posters and caches loaded assets on demand (CSS, JS, vendor, images, audio, timeline); pages are never cached | Source review; build copies `sw.js` to `dist/` |
+| 46 | Sound and the climate figures re-check were not on the client list | **Needs client** | "Sound" and "Climate figures" items added to `docs/client-to-confirm.md`; sound is documented as synthesised, not field recordings | Doc review |
+
 ## Tests run in this pass
 
-- `python3 build.py`: 31 pages, all safety checks pass (name lint, shared blocks, link and anchor
+- `python3 build.py`: 34 pages, all safety checks pass (name lint, shared blocks, link and anchor
   check, duplicate IDs, alt text, unique og:image, phone format, contrast pairs, placeholders,
-  JS budget, vendor and chapter checks).
-- `node --check` on `src/assets/js/app.js` and `src/assets/js/scene.js`: syntax OK.
-- Not run in this pass: axe-core, Pa11y, Lighthouse, screen reader passes, headless frame-rate
-  measurement, and device tests. Run them before launch and record results in `QA.md`.
+  climate source/date and guarantee gate, timeline keyframes, 8 chapters, 24 posters under 60 KB,
+  sound under 150 KB, vendored three.js r160, JS 26 KB gzipped, first load 225 KB, Low 383 KB,
+  Medium 1,076 KB, High 1,109 KB).
+- `node --check` on `app.js`, `boot.js` and `scene.js`: syntax OK.
+- Cloud browser check on 15 December 2026 (Playwright session against the local build at
+  1008 x 661): scene loaded (`html.js q-high has3d`), 19 to 23 draw calls single view, debug
+  overlay showed keyframes 1 to 8, lens buttons and compare changed state, response panels,
+  poster sources and the rendered view; braced view, shake and Stop worked; Sound on loaded
+  `daru.ogg` and played, Sound off paused it; Low quality and `rmx` loaded no `scene.js` and showed
+  the posters; chapter nav and progress matched the chapter on screen.
+- Console noise in that browser came from the preview proxy only: its injected
+  `cloudflareinsights.com` beacon was blocked by the site's CSP, and `site.webmanifest` returned
+  403 from the proxy. No error from the site's own scripts.
+- Frame time in the cloud browser was 50 to 90 ms (11 to 20 fps) at pixel ratio 1.00 on a
+  software-rendered GPU. That is not a phone or desktop GPU measurement. The 30 fps phone and
+  60 fps desktop goals are **not verified** here; run the headless performance check on target
+  hardware and record it in `QA.md`.
+- Still not run in this pass: axe-core, Pa11y, Lighthouse, NVDA, VoiceOver, TalkBack, 360 px and
+  320 px screenshots, 400% zoom, forced colours, throttled 3G profile and a low-end Android device.
+  Run them before launch and record the results in `QA.md`.

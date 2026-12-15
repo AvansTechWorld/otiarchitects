@@ -57,7 +57,7 @@ WA_NUM = re.sub(r'[^0-9]', '', site.get('whatsapp') or '')
 WA = f'https://wa.me/{WA_NUM}?text={quote(wa_text())}' if WA_NUM else ''
 
 CSP = ("default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
-       "connect-src " + (EPO or "'none'") + "; font-src 'self'; form-action " + (EPO or "'none'") +
+       "connect-src " + (EPO or "'none'") + "; font-src 'self'; media-src 'self'; form-action " + (EPO or "'none'") +
        "; base-uri 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests")
 
 FORMNOTE = (f'If you use the enquiry form, the details you type are sent over a secure connection to our form '
@@ -204,6 +204,11 @@ def header(R, cur):
             '<button class="set" type="button" id="themeBtn" aria-pressed="false">Dark theme</button>'
             '<button class="set" type="button" id="lbBtn" aria-pressed="false">Low bandwidth</button>'
             '<button class="set mt" type="button" aria-pressed="false">Pause animation</button>'
+            '<label class="qlab" for="qSel">Quality</label>'
+            '<select id="qSel" class="qsel"><option value="auto">Auto (detected)</option>'
+            '<option value="high">High</option><option value="medium">Medium</option>'
+            '<option value="low">Low: stills only</option></select>'
+            '<button class="set" type="button" id="sndBtn" aria-pressed="false" hidden>Sound off</button>'
             '</div></details>'
             '<button id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>'
             '</div></header><main id="main">')

@@ -61,3 +61,15 @@ Use only these three:
 - No all-caps eyebrow labels. No arrows on buttons. Primary CTA: `Start a project`. Secondary: `Book a scoping call`.
 - 3D models are labelled `Illustrative model` unless the client supplies real geometry or drawings.
 - See `docs/design-system.md` for colour, type and components, and `docs/3d-notes.md` for the scene.
+
+## Climate and structure wording
+
+- Every climate figure is labelled **Indicative** and has a source and date in
+  `content/climate.json`. See `docs/climate-sources.md`.
+- Every "How the building responds" panel ends with: `Not a promise about any one site.`
+- Write structure as general principles ("checked by a structural engineer and approved under
+  applicable PNG regulations"). Never write guarantee, guaranteed, flood-proof, earthquake-proof,
+  cyclone-proof or "will never flood". The build fails on those words in climate copy.
+- Controls say what they will do: "Show dry season", "Show wet season", "Show how it is braced",
+  "Show gentle ground shake", "Stop the shake", "Load the 3D tour (about 0.9 MB)".
+- Every generic model is labelled "Illustrative model, not a specific project".

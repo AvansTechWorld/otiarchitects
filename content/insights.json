@@ -75,5 +75,108 @@
         "p": "Distant supervision works when the builder sends a regular photographic record and the practice visits at agreed hold points: footing, slab, frame and roof. Agree those hold points in the contract, before work starts."
       }
     ]
+  },
+  {
+    "slug": "building-for-the-wet-season-in-port-moresby",
+    "title": "Building for the wet season in Port Moresby",
+    "summary": "Port Moresby is dry for months and then very wet. General practice for roofs, water and floor levels when the monsoon arrives.",
+    "published": "2026-12-15",
+    "reviewed": "2026-12-15",
+    "sections": [
+      {
+        "h": "A short, sharp wet season.",
+        "p": "Port Moresby has a wet season of about November to April and a dry season of about May to October. About 78% of the year's rain falls in the wet season, and the monsoon can turn the city from very dry to very wet in a short time. Indicative figures and sources are on the home page under Sources and notes."
+      },
+      {
+        "h": "Shed water fast, then store it.",
+        "p": "A pitched roof sheds heavy rain quickly. Deep overhangs keep water off walls, doors and windows. Size gutters and downpipes for short, heavy bursts rather than for an average day, and route overflow away from the building so it cannot collect at the footings."
+      },
+      {
+        "h": "Think about the ground before the roof.",
+        "p": "Look at how water moves across the site. A floor level set above expected surface water, and a clear overland path for water that leaves the site, matter more than the view in January. These levels come from a survey of your site, not from a general rule."
+      },
+      {
+        "h": "Keep the dry months in mind.",
+        "p": "The same building has to work when it is dry and dusty. Shade, deep verandahs, openings on two sides of a room for cross-ventilation and light-coloured roofs make the dry season easier. Tanks that fill in the wet season can carry water into the dry."
+      },
+      {
+        "h": "General practice, checked for your site.",
+        "p": "These are general principles for Port Moresby. Drainage, floor levels and structure need a survey and a structural engineer, and must be approved under applicable PNG regulations."
+      }
+    ],
+    "sources": [
+      "CSIRO and Australian Bureau of Meteorology, Climate Change in the Pacific: Volume 2, Country Reports, Chapter 11 Papua New Guinea (2011).",
+      "Pacific-Australia Climate Change Science and Adaptation Planning Program, Current and future climate of Papua New Guinea (2013).",
+      "UN-Habitat, Port Moresby, Papua New Guinea: Climate Change Vulnerability Assessment (2014).",
+      "World Bank Group, Climate Risk Country Profile: Papua New Guinea (2021)."
+    ]
+  },
+  {
+    "slug": "building-in-laes-rainforest-climate",
+    "title": "Building in Lae's rainforest climate",
+    "summary": "Lae has rain in every month. General practice for damp, mould, ventilation and durable materials on the Huon Gulf.",
+    "published": "2026-12-15",
+    "reviewed": "2026-12-15",
+    "sections": [
+      {
+        "h": "No dry month to wait for.",
+        "p": "In the north and on the Lae coast it rains in every month. Reviewed sources put average annual rainfall in the Lae area at about 4,200 to 4,500 mm, with humidity above 90% in the wet season. There is no dry spell that dries a building out."
+      },
+      {
+        "h": "Design for drying, every day.",
+        "p": "Raise the floor above the ground so air moves underneath. Ventilate roof spaces so warm, damp air can escape. Plan openings on two sides of each room so air moves through. Shade openings so they can stay open in rain and sun."
+      },
+      {
+        "h": "Choose materials that survive damp.",
+        "p": "Durable, weather-resistant materials and good detailing at joints, fixings and the base of walls last longer. Avoid details that trap water or need a specialist fitting that is hard to replace in Lae."
+      },
+      {
+        "h": "Manage water all year.",
+        "p": "Gutters, downpipes, drains and the fall of the ground need to work continuously, not only in one season. Leaves and fast growth block gutters quickly, so plan safe access for cleaning."
+      },
+      {
+        "h": "General practice, checked for your site.",
+        "p": "These are general principles for Lae. Site levels, drainage and structure need a survey and a structural engineer, and must be approved under applicable PNG regulations."
+      }
+    ],
+    "sources": [
+      "Asian Development Bank, Papua New Guinea: Lae Port Development Project, Summary Environmental Impact Assessment (2007).",
+      "Pacific Community, Climate Change in the Pacific 2022 report: Papua New Guinea (2023).",
+      "World Bank Group, Climate Risk Country Profile: Papua New Guinea (2021)."
+    ]
+  },
+  {
+    "slug": "building-on-darus-low-coast",
+    "title": "Building on Daru's low coast",
+    "summary": "Daru is low-lying and monsoonal. General practice for floor levels, tides, salt air and raised structure in Western Province.",
+    "published": "2026-12-15",
+    "reviewed": "2026-12-15",
+    "sections": [
+      {
+        "h": "Water sets the level.",
+        "p": "Daru is a low-lying coastal town. World Meteorological Organization normals tabulated for Daru give about 1,807 mm of rain a year, with about 80% of it from December to May. Tides, storm surge and flooding matter, so floor levels start with a survey and checked flood and tide levels for the site."
+      },
+      {
+        "h": "Raise, and say why.",
+        "p": "A raised floor on a verified foundation keeps living space above expected water. How high, and what foundation, depends on the site. We do not assume a level for any site."
+      },
+      {
+        "h": "Build for salt air.",
+        "p": "Salt air and blowing rain shorten the life of ordinary steel and some fixings. Choose corrosion-resistant materials and fixings near the coast, and detail openings so they can be sheltered from wind and driving rain."
+      },
+      {
+        "h": "Sheltered openings, wide sky.",
+        "p": "A low horizon and wide sky are part of the place. Openings can be shaded and sheltered without closing the building up. Roof overhangs, screens and covered edges give shade and rain protection."
+      },
+      {
+        "h": "General practice, checked for your site.",
+        "p": "These are general principles for Daru and the Western Province coast. Flood levels, tide levels, ground conditions and structure need a survey and a structural engineer, and must be approved under applicable PNG regulations."
+      }
+    ],
+    "sources": [
+      "World Meteorological Organization, climatic normals for Daru (as tabulated in Daru, Wikipedia, accessed 15 December 2026).",
+      "UN-Habitat, Port Moresby, Papua New Guinea: Climate Change Vulnerability Assessment (2014).",
+      "World Bank Group, Climate Risk Country Profile: Papua New Guinea (2021)."
+    ]
   }
 ]

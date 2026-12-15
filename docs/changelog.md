@@ -254,3 +254,31 @@ metadata; now none does, and the build check fails if one reappears.
 Measured gzip transfer per page in this build: HTML 9.1 KB, CSS 19.7 KB, JS 12.3 KB total.
 Lighthouse was not run: this environment has no Chrome binary, so no score is claimed here.
 Run `npx lighthouse` before launch and record the result.
+
+## v13: A year in three places (15 December 2026)
+
+- **Home film rebuilt as eight chapters**: title, since 1996, Port Moresby (dry season, then the
+  monsoon arrives), Lae, Daru, built to stand, services, contact. See `docs/3d-notes.md`.
+- **Director's cut**: `src/data/timeline.json` defines place and season looks and eight
+  keyframes (camera, look-at, fov, sun elevation and azimuth, rain, wind, water, vegetation, sky,
+  callouts). `src/assets/js/scene.js` reads it; no film values are hard-coded.
+- **Climate lens**: place tabs, "Show dry season" / "Show wet season", time of day, tide at Daru,
+  Compare split screen and "How the building responds" panels from `content/climate.json`.
+  Every panel ends "Not a promise about any one site."
+- **Sources and notes** panel under the film; all figures labelled indicative; `docs/climate-sources.md`.
+- **Built to stand**: braced view (bracing, roof ties, load paths) and an explicit, gentle ground
+  shake with a Stop button and a still alternative. Never automatic; off under reduced motion.
+- **Quality tiers and gate**: High, Medium, Low (stills only), auto-detected and overridable in
+  the Display menu; slow connections, data saver and reduced data get the "Load the 3D tour
+  (about 0.9 MB)" button; the choice is remembered.
+- **Posters**: 24 WebP stills (8 chapters by 3 places), 4 to 10 KB each, swapped by the lens.
+- **Sound**: optional, off by default, three Opus loops (41 to 52 KB), Sound toggle in the
+  Display menu.
+- **Debug overlay**: `?debug` shows frame time, draw calls, current keyframe, place and season.
+- **Accessibility and casing fixes**: wordmark and labels no longer render in capitals; the sticky
+  chapter nav follows the tucked header; chapter progress is measured from the real sections.
+- **Insights**: added three climate notes with published and last-reviewed dates and sources.
+- **Service worker** v2: caches the shell, posters and loaded tier assets; pages are never cached.
+- **Build gates**: timeline keyframes, climate source and date, guarantee wording, 8 chapters, 24
+  posters under 60 KB, sound under 150 KB, first-load and tier payload budgets.
+- Measured this build: JS 26 KB gzipped, first load 225 KB, Low 383 KB, Medium 1,076 KB, High 1,109 KB.
