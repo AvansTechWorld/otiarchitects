@@ -95,14 +95,3 @@ measure.
 Email otiarchitects@gmail.com or call +675 7686 0928. Tell us the page, what you tried and what
 happened. We will send the information another way and fix the page. The public statement is
 `accessibility.html`.
-
-## 3D home experience (added v12)
-
-- The canvas is `aria-hidden`. All headings, copy, project links and actions live in the DOM and
-  remain visible without JavaScript, WebGL or reduced motion.
-- Chapter buttons, a live progress line and native scrolling are the alternatives to pointer
-  interaction. No scroll-jacking; keyboard and anchors behave normally.
-- Content panels over the canvas use a 94% opaque surface, so contrast does not depend on the
-  scene colours. Callouts are `aria-hidden` duplicates and are hidden on small screens.
-- Reduced motion and the Pause animation control do not initialise the scene: readers get the
-  six chapter posters with no easing, particles or drift.

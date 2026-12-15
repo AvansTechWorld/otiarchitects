@@ -219,8 +219,7 @@ def footer(R):
     return (f'</main><footer><div class="wrap bw wm" aria-hidden="true"><div class="bigword">Oti</div></div>'
             f'<div class="wrap fg"><div class="fbrand">{lockup(light=True)}'
             f'<p>Nationally owned architects and project managers, {E(CITY)}, Papua New Guinea. '
-            f'Founded {FOUNDED}.</p>'
-            '<p class="tpi" lang="tpi">Kam toktok wantaim mipela. Come and talk with us.</p></div>'
+            f'Founded {FOUNDED}.</p></div>'
             f'<div class="fc"><p class="fh">Contact</p><a href="{MAIL}"{ENQ}>{EM}</a>{ph}'
             f'<p>{E(site["postal"])}</p><p class="hours">{E(HOURS)}</p>{wa}</div>'
             f'{groups}</div>'
@@ -484,11 +483,8 @@ def annotations(p, R):
 def title_block(p, i):
     """Drawing title block. Checked-by appears only when the client confirmed a checker."""
     yr = pyear(p)
-    cells = [('Project', p['title']), ('Sheet', f'P-{i + 1:02d} of {len(projects):02d}')]
-    if p.get('client'): cells.append(('Client', p['client']))
-    if p.get('location'): cells.append(('Location', p['location']))
-    if p.get('type'): cells.append(('Type', p['type']))
-    cells.append(('Status', p['statusLabel']))
+    cells = [('Project', p['title']), ('Sheet', f'P-{i + 1:02d} of {len(projects):02d}'),
+             ('Status', p['statusLabel'])]
     if yr: cells.append(('Year', str(yr)))
     if p.get('checkedBy'): cells.append(('Checked', p['checkedBy']))
     if p.get('coords'): cells.append(('Coordinates', p['coords']))

@@ -51,13 +51,5 @@ Use only these three:
 
 ## Tok Pisin
 
-- One Tok Pisin line is kept in the footer: `Kam toktok wantaim mipela. Come and talk with us.`
-  It carries `lang="tpi"` and its English translation beside it.
+- No Tok Pisin copy is published. The one existing line was removed at the client's request.
 - New Tok Pisin copy is marked **for client review** in the changelog and is not published until a Tok Pisin speaker confirms it.
-
-## Brand and 3D
-
-- The company name is `Oti Architects` in all text and alt text. Never `OTI`.
-- No all-caps eyebrow labels. No arrows on buttons. Primary CTA: `Start a project`. Secondary: `Book a scoping call`.
-- 3D models are labelled `Illustrative model` unless the client supplies real geometry or drawings.
-- See `docs/design-system.md` for colour, type and components, and `docs/3d-notes.md` for the scene.

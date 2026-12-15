@@ -1,28 +1,5 @@
 # Changelog
 
-## v12 — Cinematic home, 3D scene, light and dark themes, sheet title block
-
-### Added
-- Six-chapter home experience: hero, since 1996, selected work, climate, services and process,
-  contact. Every chapter exists as semantic HTML with a poster image fallback.
-- Self-hosted three.js r160 (`src/assets/vendor/three.module.min.js`) and a deferred
-  `src/assets/js/scene.js` module: Catmull-Rom camera path, wireframe to solid massing, sky and
-  fog shift, sun following scroll, instanced massing for the 12 projects, rain, ventilation
-  arrows, seven lit service stages and projected HTML callouts for the active chapter.
-- `tools/make_posters.py` and six 1200x630 chapter posters. Posters are the WebGL, JS and
-  reduced-motion fallback.
-- Chapter navigation buttons and a live progress line as alternatives to scrolling.
-- Project sheet title block now shows Project, Sheet, Client, Location, Type, Status and Year
-  from real data only.
-- `docs/3d-notes.md`, `docs/design-system.md`, `docs/revision-log.md`.
-- Tok Pisin footer line `Kam toktok wantaim mipela. Come and talk with us.` with `lang="tpi"`.
-
-### Changed
-- Light and dark themes are both supported again; the scene recolours from CSS tokens live.
-- Eyebrow labels and status tags are sentence case, not all caps. No arrows on buttons.
-- Gallery controls read "Previous project" / "Next project".
-- JavaScript budget is measured gzipped (site code under 60 KB; engine is separate).
-
 ## v11 — Oti Architects name, lockups, offline page, consent-gated values
 
 ### Fixed
