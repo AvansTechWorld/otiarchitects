@@ -14,7 +14,7 @@ measure.
 | Criterion | Test method | Result |
 | --- | --- | --- |
 | 1.1.1 Non-text content | Build fails any image without `alt`. Alt text comes from `content/projects.json` and `content/team.json`, so card text and alt text cannot drift. Decorative drawing layers are `aria-hidden`. | Pass (Build) |
-| 1.2.1 to 1.2.5 Time-based media | The only media are optional ambient soundscapes (no speech, no information). Sound is off by default, never autoplays, starts only from the Display menu **Sound off** button, has a visible **Sound on** state, and is never needed to understand anything. | Pass (Source) |
+| 1.2.1 to 1.2.5 Time-based media | No audio or video is published. | Not applicable |
 | 1.3.1 Info and relationships | Source review: one `h1` per page, ordered headings, landmarks (`header`, `nav`, `main`, `footer`), table headers with `scope`. | Pass (Source) |
 | 1.3.2 Meaningful sequence | Source read of each page in DOM order. Mobile menu is `display:none` until opened, so it is not read twice. | Pass (Source) |
 | 1.3.3 Sensory characteristics | Instructions name the control, not only its colour or position. | Pass (Source) |
@@ -36,7 +36,7 @@ measure.
 | 2.1.1 Keyboard | Every control is a native link, button, input or select. Pins are focusable only when a note exists. | Pass |
 | 2.1.2 No keyboard trap | Dialogs are native `<dialog>`. Escape closes them; focus returns to the trigger. | Pass |
 | 2.1.4 Character key shortcuts | No single-key shortcut is defined. | Pass |
-| 2.2.2 Pause, stop, hide | **Display** menu in the header on every page holds Theme, Low bandwidth, Pause animation, Quality and Sound. Motion also stops with `prefers-reduced-motion`, and the choice is remembered. The home film has no automatic shake, flash or strobe; the shake plays only on an explicit press and has a Stop button. | Pass |
+| 2.2.2 Pause, stop, hide | **Display** menu in the header on every page holds Pause animation, Theme and Low bandwidth. Motion also stops with `prefers-reduced-motion`, and the choice is remembered. | Pass |
 | 2.3.1 Three flashes | No flashing content. | Pass |
 | 2.4.1 Bypass blocks | Skip link on every page. | Pass (Build) |
 | 2.4.3 Focus order | One tab order; mobile menu is last in the header. | Pass (manual) |
@@ -56,7 +56,7 @@ measure.
 | Criterion | Test method | Result |
 | --- | --- | --- |
 | 3.1.1 Language of page | `<html lang="en">`. | Pass (Build) |
-| 3.1.2 Language of parts | The footer Tok Pisin line carries `lang="tpi"`, with its English translation beside it. No other Tok Pisin copy is published. | Pass (Build) |
+| 3.1.2 Language of parts | Any Tok Pisin line carries `lang="tpi"`. No Tok Pisin copy is published at this time. | Pass |
 | 3.2.1 On focus | Nothing opens or moves on focus. | Pass |
 | 3.2.2 On input | Filters change the result; nothing submits on input. | Pass |
 | 3.2.3 Consistent navigation | Header and footer come from `core.py`. One order on every page. | Pass (Build) |
@@ -106,31 +106,3 @@ happened. We will send the information another way and fix the page. The public 
   scene colours. Callouts are `aria-hidden` duplicates and are hidden on small screens.
 - Reduced motion and the Pause animation control do not initialise the scene: readers get the
   six chapter posters with no easing, particles or drift.
-
-## 3D home film and climate lens (added v13)
-
-- **One canvas, DOM story.** The canvas is `aria-hidden`; all eight chapters, the climate
-  response panels, project links, forms and controls are semantic HTML in the DOM at all times.
-- **No motion gate.** Reduced motion, Pause animation, Low quality and reduced data do not load
-  the 3D scene: readers get eight poster stills per place with no easing, particles, drift,
-  flashes or shake. The poster stills swap with the place choice.
-- **Lens controls.** Native buttons with `aria-pressed` ("Show dry season", "Show wet season"),
-  native range inputs with visible labels and text outputs, a native checkbox and a labelled
-  select. Changes update the response panels, which sit in an `aria-live="polite"` region.
-- **Braced view and shake.** "Show how it is braced" is a toggle with `aria-pressed`. The ground
-  shake needs its own explicit press, has a Stop button that appears while it runs, and is
-  disabled under reduced motion with a text explanation. A DOM list of bracing, ties and load
-  paths is the still alternative. Nothing shakes automatically. No lightning strobe exists; the
-  scene brightens slowly.
-- **Content panels.** Every panel over the canvas uses a 94 to 95% opaque surface
-  (`--cine-panel`), so text contrast does not depend on scene colours. Callouts are
-  `aria-hidden` duplicates and are hidden on small screens.
-- **No pointer requirement.** Chapter buttons, the progress line, the lens, the braced view and
-  the form all work with the keyboard. Pointer parallax is a small enhancement on fine pointers
-  only. No drag, swipe or wheel hijack is required.
-- **Tiers and gate.** The Display menu Quality select is a native select with a visible label.
-  The 3D load button is a native button. The Sound toggle is `aria-pressed` with text that
-  reads "Sound off" or "Sound on".
-- **Still to test on hardware:** NVDA, VoiceOver, TalkBack, 320 px and 400% zoom on the new
-  home chapters, forced colours on the lens controls, throttled 3G with the load button, and a
-  low-end Android device with the Low tier. These were not run in this build environment.

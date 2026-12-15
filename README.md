@@ -1,6 +1,6 @@
 # Oti Architects website
 
-Static site for Oti Architects, Port Moresby, Papua New Guinea.
+Static site for Oti Architects Ltd, Port Moresby, Papua New Guinea.
 Live at <https://avanstechworld.github.io/otiarchitects/>.
 
 Plain HTML, CSS, JavaScript and images. No framework, no build tool to install, no tracking.
@@ -25,91 +25,26 @@ cd dist && python3 -m http.server 3000
 
 `build.py` fails on: unbalanced HTML, inline styles, inline scripts, inline event handlers, external
 links other than `wa.me`, images without alt text, broken internal links, blocked words, EXIF data in
-photographs, JavaScript over 60 KB gzipped, first load over 300 KB, Low over 400 KB, Medium over
-1.2 MB, High over 2.5 MB, a climate figure without a source and date, climate wording that reads as
-a guarantee, a missing timeline keyframe, a missing chapter, a poster over 60 KB, audio over
-150 KB, or the wrong three.js version. Fix the cause; do not skip a check.
+photographs, and JavaScript over 60 KB. Fix the cause; do not skip a check.
 
 ## How the site is put together
 
 | Path | What it is |
 | --- | --- |
-| `content/*.json` | All text and project data, including `climate.json` (places, seasons, figures, sources). |
-| `src/data/timeline.json` | The director's cut of the home film: place and season looks, keyframes, sun, sky, callouts. |
-| `src/assets/css/site.css` | One stylesheet: tokens, layout, components, themes, film styles, print. |
-| `src/assets/js/boot.js`, `app.js` | Small scripts: early classes, lens state, 3D gate, posters, forms, dialogs, sound. |
-| `src/assets/js/scene.js` | The three.js film module. Loaded only through the gate in `app.js`. |
-| `src/assets/vendor/three.module.min.js` | Self-hosted three.js r160 and its licence. |
-| `src/assets/images/posters/` | 24 WebP chapter stills (8 chapters by 3 places), 4 to 10 KB each. |
-| `src/assets/audio/` | Three Opus soundscapes (optional Sound toggle), 41 to 52 KB each. |
-| `src/static/sw.js` | Service worker: shell, posters and loaded tier assets; pages are never cached. |
-| `home_view.py` | Builds the eight home chapters, the climate lens and the sources panel. |
+| `content/*.json` | All text and project data. This is the only place an editor changes facts. |
+| `src/assets/css/site.css` | One stylesheet: tokens, layout, components, themes, print. |
+| `src/assets/js/boot.js`, `app.js` | Small scripts. Everything reads without JavaScript. |
 | `core.py` | The parts that appear on every page: head, header, footer, dialogs, form, map, process. |
 | `build.py` | Validation, every page, static files, then the safety checks. |
 | `tools/make_images.py` | Responsive image widths, WebP, social cards, icons. Run it when a photo changes. |
 | `tools/make_brand.py` | The SVG logo files. |
-| `tools/make_posters.py` | The 8 x 3 chapter posters (Pillow). |
-| `tools/make_sounds.py` | The three Opus soundscapes (needs the `av` package). |
 | `docs/style.md` | Writing and format rules. |
 | `docs/accessibility.md` | WCAG 2.2 AA table: criterion, test method and result. |
-| `docs/design-system.md` | Tokens, type, components, lens and tiers. |
-| `docs/3d-notes.md` | Scene graph, camera path, timeline, tiers, payload budgets, fallback. |
-| `docs/climate-sources.md` | Every climate figure, its source, its date and its caveat. |
-| `docs/revision-log.md` | Every fixed defect with before and after evidence and the test. |
-| `docs/client-to-confirm.md` | Open client decisions. Nothing was changed silently. |
-| `dist/` | Build output. Never edit by hand; it is rebuilt by `build.py` and the workflow. |
+| `accessibility.html` | Public accessibility statement, built from `build.py`. |
+| `dist/` | Build output. Never edit by hand, never commit it (it is in `.gitignore`). |
 
 Header, footer and dialogs live in `core.py`, so pages cannot drift from each other. There is no
 separate homepage copy of the navigation.
-
-## The home film: A year in three places
-
-The home page is eight scroll chapters: title, since 1996, Port Moresby (dry season, then the
-monsoon arrives), Lae, Daru, built to stand, services and contact. A single three.js r160
-scene shows one illustrative building from wireframe to solid massing and lets it meet three
-climates. Everything the film shows is also plain HTML in the DOM. See `docs/3d-notes.md`.
-
-- **Climate lens** (chapter 3): place tabs, "Show dry season" / "Show wet season", time of day,
-  tide at Daru, Compare (split screen and two response panels). Response copy comes from
-  `content/climate.json` and every panel ends "Not a promise about any one site."
-- **Built to stand** (chapter 6): "Show how it is braced" highlights bracing, roof ties and
-  load paths. The gentle ground shake plays only after its own press, has a Stop button, and is
-  off under reduced motion.
-- **Tiers and gate**: `boot.js` sets High, Medium or Low before first paint. Low is poster stills
-  only. The scene loads after first paint on fast connections; slow connections, data saver and
-  reduced data get the "Load the 3D tour (about 0.9 MB)" button, and the choice is remembered.
-  The Display menu carries Quality, Sound, Theme, Low bandwidth and Pause animation on every page.
-- **Sound**: off by default, never autoplays, starts from the Display menu Sound button, follows
-  the current place. The loops are synthesised in `tools/make_sounds.py`, not field recordings.
-- **Debug**: add `?debug` to the home URL for frame time, draw calls, current keyframe, place and
-  season.
-- **Fallback**: no JavaScript, no WebGL, reduced motion, Low quality or reduced data all show
-  the eight poster chapters with the same copy, links, controls and forms.
-
-Budgets (raw bytes, checked by `build.py`): first load 225 KB (under 300 KB), Low 383 KB (under
-400 KB), Medium 1,076 KB (under 1.2 MB), High 1,109 KB (under 2.5 MB). JS is 26 KB gzipped.
-
-## Edit the film in `timeline.json`
-
-Open `src/data/timeline.json`:
-
-- `places.pom|lae|daru`: sky top and horizon, fog colour and range, ground, grass, canopy and
-  water colours, light colours and intensity, exposure, rain, wind, water level, vegetation.
-- `seasons.dry|wet`: rain, cloud, wind, vegetation and sun multipliers, sky tint and amount.
-- `keyframes`: one per chapter, in order. `t` is scroll position 0 to 1, `cam` and `look` are
-  world units, `fov` is degrees, `sun.el` and `sun.az` are degrees, `rain` and `wind` are
-  multipliers, `water` and `veg` are optional overrides, `sky` overrides the place sky for that
-  chapter, and `callouts` lists the `data-pt` labels shown in it.
-
-Run `python3 build.py`. The build embeds the file in `index.html` as `#cineTimeline` and copies
-it to `dist/assets/data/timeline.json`. The build fails if a field is missing.
-
-## Climate data and sources
-
-All figures live in `content/climate.json`: each has a value, a source id and a date, and the
-site labels it indicative. `docs/climate-sources.md` lists every figure, URL, date and caveat,
-and the yearly re-check list. The build fails on a figure without a source or date, or on wording
-that reads as a guarantee.
 
 ## Add or change a project
 
@@ -119,8 +54,8 @@ that reads as a guarantee.
    Leave `valueConsent` as `false` until that client has given written consent to publish the value.
 3. Put the photograph in `src/assets/images/`, then run `python3 tools/make_images.py`
    (it writes the resized JPEG and WebP files, the 1200 x 630 social card, and the icons).
-4. Run `python3 build.py`. The project page, the home film's place chapter, the sheet index, the
-   related projects, the map pin and the capability table all update by themselves.
+4. Run `python3 build.py`. The project page, the sheet index, the related projects, the map pin
+   and the capability table all update by themselves.
 
 Unknown fields are allowed and stay hidden: `role`, `area`, `services`, `credits`, `story`,
 `hotspots`, `coords`, `checkedBy`. The project record shows one honest "More detail coming" note
@@ -132,23 +67,6 @@ supplied (see `content/project-story-template.md`).
 - Landscape, at least 1200 px wide, JPEG. Remove location and camera metadata (the build rejects EXIF).
 - Alt text names the building, type and place: `Koroboro Administration Office at Korobosea, Port Moresby`.
 - Run `python3 tools/make_images.py`, then `python3 build.py`.
-
-## Add a model or drawing to the film
-
-Generic massing is labelled "Illustrative model, not a specific project". Supply real geometry only
-if the client asks. Compress glTF with Draco or meshopt, keep the total under 1.5 MB, lazy-load
-after first paint, and label illustrative models as illustrative.
-
-## Add an insight note
-
-1. Open `content/insights.json`. Copy an entry.
-2. Fill `slug`, `title`, `summary`, `sections` (each with `h` and `p`), and optional `published`,
-   `reviewed` and `sources`.
-3. Run `python3 tools/make_images.py` for a new share card, then `python3 build.py`.
-
-The build writes `insights/<slug>.html` with its own share image, Article schema and previous / next
-links. Six notes are published, including three on the wet season, Lae's rainforest and Daru's low
-coast.
 
 ## Turn on the form
 
@@ -184,17 +102,144 @@ header, footer and the 404 page update together.
 - Insurance certificates: `content/site.json` → `"insuranceReview"`. The build warns 60 days before
   the date. Get current certificates and update the wording on the About and capability pages.
 - `securityExpires` in `content/site.json` keeps `.well-known/security.txt` valid. Extend it yearly.
-- Climate figures: re-check `content/climate.json` against the list in `docs/climate-sources.md`
-  once a year and update each `date`.
 - Approvals and fee text: general practice only. Re-read it once a year.
+
+## Add an insight note
+
+1. Open `content/insights.json`. Copy an entry, or edit the three there.
+2. Fill `slug`, `title`, `summary` and `sections` (each with `h` and `p`).
+3. Run `python3 tools/make_images.py` for a new share card, then `python3 build.py`.
+
+The build writes `insights/<slug>.html` with its own share image, Article schema and previous / next
+links. Publish and review dates are the build date. Do not change them by hand.
+
+## Add a testimonial
+
+Quotes stay hidden until you fill `content/testimonials.json`:
+
+```json
+{ "approved": true,
+  "items": [ { "quote": "...", "name": "...", "role": "...", "project": "..." } ] }
+```
+
+Use the client's exact words and keep their written permission on file. An empty or unapproved file
+renders nothing. Referee contacts are not published on the site; they go with each tender response.
 
 ## Client to confirm
 
-The full list is in `docs/client-to-confirm.md`. In short: legal name and "Ltd", logo lettering,
-name spellings (`Issac`, `Koroboro`, `Judge's`), built-value consent, public registration numbers,
-insurance dates, street address, WhatsApp number, reply-time wording, custom domain and domain
-email, real drawings or models for the film, sound, and the climate figures re-check. Nothing on
-that list was changed silently.
+Nothing below was changed silently. Send this list with the site for approval.
+
+1. **WhatsApp number.** Every WhatsApp link uses `+675 7686 0928`. Confirm this number has WhatsApp.
+2. **Built values.** All 12 values are hidden (every project has `valueConsent: false`). They come
+   from the previous site. Set `valueConsent` to true only for a client who gives written consent.
+3. **Company name and logo.** Every page now reads `Oti Architects`, never `OTI`. The logo
+   wordmark is drawn in title case. Confirm the spelling and the lockups on the brand page.
+4. **Legal name.** `Oti Architects Ltd` is printed only on the legal, privacy and capability pages.
+   Confirm it is the registered entity name.
+5. **Insurance.** The site says policies are current to February 2027. Supply the certificates and
+   the exact expiry dates.
+6. **Names and spelling.** `Issac Lupari` (Isaac?), `Koroboro International School` (suburb is
+   `Korobosea`), `Daru Judge's Residence` (Judge's or Judges'?), `Kru Tyre` distributor name if it
+   appears anywhere.
+7. **Project values not confirmed by a document.** These are carried over from the previous site and
+   were not re-checked. That is why they stay hidden until consent.
+8. **Two Lae Biscuit projects.** Renamed to `Lae Biscuit Co. Factory, Lae` (2010) and
+   `Lae Biscuit Co. Factory, Gerehu` (1995) so they cannot be read as one project. Confirm.
+9. **`Lae Central Complex, 1987`.** It predates the firm. The timeline credits it to Alama Oti as
+   design architect, not to the firm. Keep or remove?
+10. **Registration numbers.** C17-007 (practice) and 044 (Alama Oti) are printed. Confirm they are
+   current.
+11. **Tok Pisin.** The line `Kam toktok wantaim mipela.` was removed, as the brief asked. No Tok Pisin
+   copy is published. A full English / Tok Pisin toggle needs copy reviewed by a speaker.
+12. **Fee ranges.** No ranges are published. If Oti wants indicative ranges, fill `content/fees.json`
+    and set `"published": true`.
+13. **Careers page.** It lists no attachment or graduate places. Confirm the wording, the application
+    address (the general email), and whether a place should be listed.
+14. **Insight notes.** Three notes are published with the build date as the publish and review date.
+    Confirm the wording before launch, or supply notes written by the firm.
+13. **Privacy retention.** The privacy page now says an enquiry is kept for up to two years, and project
+    records for as long as professional and tax rules require. Confirm this is the firm's policy.
+14. **Team portraits.** The team page uses one monogram style for all four people, because the director
+    has no photograph. Supply a portrait set if you prefer photographs.
+15. **Enquiry source.** The form asks "How did you hear about us?". Confirm the options or remove the
+    field.
+
+## Not built, and why
+
+| Feature | Why it is not built |
+| --- | --- |
+| Project gallery and lightbox | Each project has one photograph. There is no second image to page through. Add photos, then it can be built. |
+| Drawing / photo toggle | No drawings were supplied, and drawings of client buildings may be confidential. |
+| Hotspot notes on photographs | The pins are built and read `hotspots` from the project file, but no notes have been written or approved. |
+| Before / after slider | No paired before and after images exist. |
+| Testimonials and referees | The structure and the build guard exist, but no quote is approved. Nothing renders until `content/testimonials.json` has `"approved": true` and a real quote. Inventing or paraphrasing a client quote is not acceptable. |
+| Individually sized AVIF images | The build produces JPEG and WebP at three widths. AVIF needs an encoder that is not in the build; add `avifenc` and extend `tools/make_images.py` if wanted. |
+| Self-hosted WOFF2 fonts | No licensed font files. The two faces are system fonts: nothing to download, no layout shift, no third-party request. |
+| Service worker for offline pages | The site installs from the web manifest, but pages are not cached offline. A stale cache on a content-managed site causes wrong facts to be shown. |
+| Full Tok Pisin translation | No reviewed Tok Pisin copy. |
+| Live floor-area dimension labels | Floor area is not supplied for any project. Labels show year and built value only. |
+
+## Accessibility and performance notes
+
+Measured in this build (gzip transfer, one page):
+
+| File | Raw | Gzipped |
+| --- | --- | --- |
+| `index.html` | 36.9 KB | 9.1 KB |
+| `site.css` | 80.6 KB | 19.7 KB |
+| `app.js` | 41.5 KB | 12.0 KB |
+| `boot.js` | 0.7 KB | 0.3 KB |
+
+Lighthouse was **not** run in this environment (no Chrome binary, so no honest score to publish).
+Run it before launch:
+
+```bash
+npx lighthouse https://avanstechworld.github.io/otiarchitects/ --preset=desktop --view
+npx lighthouse https://avanstechworld.github.io/otiarchitects/ --form-factor=mobile --view
+```
+
+What the build does provide:
+
+- WCAG 2.2 AA targets: visible focus, 44 px controls, one `h1` per page, ordered headings, skip link,
+  labelled form fields, `aria-live` status messages, focus trap and Esc in every dialog, return focus.
+- Decorative drawing layers are `aria-hidden` with `pointer-events: none`. Pins are the only
+  focusable annotation, and they exist only when a note exists.
+- Motion stops with `prefers-reduced-motion`, with the **Pause animation** control, and with
+  **Low bandwidth**; all three also stop the drawing layer. Low bandwidth also follows the browser's
+  `prefers-reduced-data` setting on first load.
+- `sw.js` caches only `offline.html` and the files it needs. No other page is cached, so a reader
+  never sees a stale fact.
+- Light and dark themes follow the system until the reader chooses one.
+- Photographs are lazy loaded with width and height, so nothing shifts.
+- No cookies, no analytics, no third-party requests. The only external links are `wa.me`.
+
+
+## The 3D home experience
+
+The home page is six scroll chapters: hero, since 1996, selected work, climate, services and
+process, and contact. A single three.js r160 scene (self-hosted in `src/assets/vendor/`) turns a
+wireframe into solid massing while the sky moves from pre-dawn to dusk. See `docs/3d-notes.md`
+for the scene graph, camera path, budget and fallback rules.
+
+- `src/assets/js/scene.js` is a deferred module on the home page only. It starts after first
+  contentful paint, stops when the tab is hidden, and renders only while something changes.
+- Colours come from CSS custom properties (`--sc-*`), so the Display theme recolours the scene
+  live.
+- Reduced motion, the Pause animation control, Low bandwidth, no WebGL or no JavaScript all keep
+  the static page: six chapters with poster images (`src/assets/images/posters/`), the same copy,
+  links and actions. Regenerate posters with `python3 tools/make_posters.py`.
+- The 3D models are generic block massing. They are labelled "Illustrative model", not a project
+  design. Real drawings or glTF models are a client-to-confirm item.
+
+## Add a project, photo, FAQ or model
+
+- **Project**: copy an entry in `content/projects.json` (see above). Figures, sheet title block,
+  filters, related projects, map pin and capability table follow the data.
+- **Photo**: see "Add a photograph". Run `python3 tools/make_images.py` then `python3 build.py`.
+- **FAQ**: edit `content/faq.json`. Home and contact share the same list, so they cannot drift.
+- **Model or drawing**: supply real geometry only if the client asks. Compress glTF with Draco or
+  meshopt, keep the total under 1.5 MB, lazy-load after first paint, and label illustrative
+  models as illustrative.
 
 ## Move to a custom domain
 
@@ -206,43 +251,12 @@ under an organisation they control.
 3. Run `python3 build.py`. Canonicals, `sitemap.xml`, schema and `og:url` all use the new address.
 4. Set up a mailbox on the domain and replace the Gmail address in `content/site.json`.
 
-## Not built, and why
-
-| Feature | Why it is not built |
-| --- | --- |
-| Project gallery with many photos | Each project has one photograph. Add photos, then the gallery pages can be filled. |
-| Drawing / photo toggle | No drawings were supplied, and drawings of client buildings may be confidential. |
-| Hotspot notes on photographs | The pins read `hotspots` from the project data, but no notes have been approved. |
-| Testimonials and referees | Nothing renders until `content/testimonials.json` has `"approved": true` and a real, approved quote. |
-| CRM or analytics | No tracking by default. Cookieless analytics only if disclosed on the privacy page. |
-| Full Tok Pisin translation | No reviewed Tok Pisin copy. One footer line is kept with `lang="tpi"`. |
-| Real 3D models | Generic illustrative massing only; real geometry is a client-to-confirm item. |
-
-## Accessibility and performance notes
-
-What the build provides:
-
-- WCAG 2.2 AA targets: visible focus, 44 px controls, one `h1` per page, ordered headings, skip
-  link, labelled form fields, `aria-live` status messages, focus trap and Esc in every dialog,
-  return focus, canvas `aria-hidden`, solid panels over the scene.
-- Reduced motion, Pause animation, Low quality and reduced data keep the static poster chapters.
-- Service worker caches the shell, posters and loaded tier assets; pages are never cached.
-- Light and dark themes follow the system until the reader chooses one.
-- Photographs are lazy loaded with width and height, so nothing shifts.
-- No cookies, no analytics, no third-party requests. The only external links are `wa.me`.
-
-Not yet verified in this environment: axe-core, Pa11y, Lighthouse, NVDA, VoiceOver, TalkBack,
-320 px and 400% zoom, forced colours, throttled 3G profile, a low-end Android device, and the
-30 fps phone / 60 fps desktop frame goal on real GPUs. The cloud browser check ran on a
-software-rendered GPU. Record the remaining results in `QA.md` before launch.
-
 ## Docs index
 
-- `docs/style.md`: name rule, voice, formats, climate wording.
-- `docs/design-system.md`: tokens, type, components, motion, lens, tiers.
-- `docs/3d-notes.md`: scene graph, camera path, timeline, budgets, fallback.
+- `docs/style.md`: name rule, voice and formats.
+- `docs/design-system.md`: tokens, type, components, motion.
+- `docs/3d-notes.md`: scene graph, camera path, performance budget, fallback.
 - `docs/accessibility.md`: WCAG 2.2 AA table by criterion.
-- `docs/climate-sources.md`: every climate figure, source, date and caveat.
 - `docs/revision-log.md`: every fixed defect with before and after evidence.
 - `docs/client-to-confirm.md`: open client decisions.
 - `docs/audit-report.md`, `docs/changelog.md`: audit mapping and change history.

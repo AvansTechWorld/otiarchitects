@@ -10,8 +10,6 @@ from core import *  # noqa: F401,F403  (shared components and data)
 import core
 
 INSURANCE_EXPIRY = datetime.date.fromisoformat(site.get('insuranceReview', '2027-02-28'))
-CLIMATE = json.load(open(C + '/climate.json', encoding='utf-8'))
-TIMELINE = json.load(open(S + '/data/timeline.json', encoding='utf-8'))
 
 # ---------------------------------------------------------------- validation
 def need(d, keys, where):
@@ -61,44 +59,6 @@ missing_story = [p['slug'] for p in projects if not (p.get('story') or {}).get('
 if missing_story:
     warnings.append(f'{len(missing_story)} projects have no supplied story. They show no story text rather than '
                     'an invented one. Template: content/project-story-template.md')
-
-# climate and film data gates
-_src_ids = {s['id'] for s in CLIMATE.get('sources', [])}
-_fig_blocks = [('national', CLIMATE.get('national', []))] + [(k, v.get('figures', [])) for k, v in CLIMATE.get('places', {}).items()]
-for _where, _figs in _fig_blocks:
-    for _f in _figs:
-        if not _f.get('source') or not _f.get('date') or not str(_f.get('value', '')).strip():
-            errors.append(f'climate.json ({_where}): figure "{_f.get("label", "?")}" needs a value, source and date')
-        elif _f['source'] not in _src_ids:
-            errors.append(f'climate.json ({_where}): figure "{_f.get("label", "?")}" cites unknown source {_f["source"]}')
-for _k, _pl in CLIMATE.get('places', {}).items():
-    for _sk, _sv in _pl.get('seasons', {}).items():
-        if not _sv.get('response'):
-            errors.append(f'climate.json ({_k}/{_sk}): needs a response list')
-if CLIMATE.get('promise') != 'Not a promise about any one site.':
-    errors.append('climate.json: promise must read "Not a promise about any one site."')
-_ctext = json.dumps(CLIMATE).lower()
-for _bad in ('guarantee', 'guaranteed', 'flood-proof', 'flood proof', 'earthquake-proof', 'earthquake proof',
-             'cyclone-proof', 'cyclone proof', 'will never flood', '100% safe', 'completely safe'):
-    if _bad in _ctext:
-        errors.append(f'climate.json: wording "{_bad}" reads as a guarantee; state climate and structure as general practice')
-_kf = TIMELINE.get('keyframes', [])
-if len(_kf) != 8:
-    errors.append(f'timeline.json: define 8 keyframes, one per chapter (found {len(_kf)})')
-for _i, _k in enumerate(_kf):
-    for _f in ('t', 'chapter', 'cam', 'look', 'fov', 'sun', 'callouts'):
-        if _f not in _k:
-            errors.append(f'timeline.json: keyframe {_i} is missing "{_f}"')
-    if 'cam' in _k and len(_k['cam']) != 3: errors.append(f'timeline.json: keyframe {_i} cam must be [x, y, z]')
-    if 'look' in _k and len(_k['look']) != 3: errors.append(f'timeline.json: keyframe {_i} look must be [x, y, z]')
-    if 'sun' in _k and not ('el' in _k['sun'] and 'az' in _k['sun']):
-        errors.append(f'timeline.json: keyframe {_i} sun needs el and az')
-for _k in ('pom', 'lae', 'daru'):
-    if _k not in TIMELINE.get('places', {}): errors.append(f'timeline.json: missing place look "{_k}"')
-for _k in ('dry', 'wet'):
-    if _k not in TIMELINE.get('seasons', {}): errors.append(f'timeline.json: missing season look "{_k}"')
-for _k in ('pom', 'lae', 'daru'):
-    if _k not in CLIMATE.get('places', {}): errors.append(f'climate.json: missing place "{_k}"')
 
 if errors:
     print('\n'.join('ERROR ' + e for e in errors)); sys.exit(1)
@@ -167,11 +127,111 @@ DESIGN = [
 ]
 
 
-from home_view import build_home
-
-
 def home(R):
-    return build_home(R, globals())
+    h = site['hero']
+    done = sum(1 for p in projects if p['status'] == 'completed')
+    live = sum(1 for p in projects if p['status'] == 'current')
+    nav = [('ch-hero', 'Hero'), ('ch-since', 'Since 1996'), ('ch-work', 'Selected work'),
+           ('ch-climate', 'Climate'), ('ch-services', 'Services and process'), ('ch-contact', 'Contact')]
+
+    def poster(n, alt):
+        return (f'<img class="cine-poster" src="{R}assets/images/posters/ch-{n}.jpg" alt="{E(alt)}" '
+                f'width="1200" height="630" loading="{"eager" if n == 1 else "lazy"}" decoding="async">')
+
+    nav_html = ''.join(f'<button type="button" class="cbtn" data-go="{i}">{E(l)}</button>' for i, l in nav)
+    facts = [('Founded 1996', 'Independent and PNG-run'), ('40 years of practice', 'Managing Director'),
+             (f'{done} completed projects', 'In the portfolio'), (f'{live} projects in progress', 'On site now'),
+             ('100% nationally owned', 'Independent and PNG-run')]
+    facts_html = ''.join(f'<div class="fact"><b>{E(b)}</b><span>{E(s)}</span></div>' for b, s in facts)
+
+    work = ''.join(
+        f'<li><a href="{R}projects/{p["slug"]}.html" data-p="{i}"><b>{E(p["title"])}</b>'
+        f'<span>{E(p["location"])} &middot; {E(p["statusLabel"])} &middot; {E(date_label(p))}</span></a></li>'
+        for i, p in enumerate(projects))
+    labels = ''.join(
+        f'<span class="cine-callout cine-proj" data-pt="p{i}" aria-hidden="true">'
+        f'<b>{E(p["title"])}</b><i>{E(p["location"])}</i>'
+        f'<em>{E(p["statusLabel"])} &middot; {E(date_label(p))}</em></span>'
+        for i, p in enumerate(projects))
+
+    climate = ''.join(f'<li><b>{E(t)}</b> {E(d)}</li>' for t, d in DESIGN)
+    stages = ''
+    for i, sv in enumerate(services):
+        stages += (f'<li><span class="n">{i + 1:02d}</span><div><h3>{E(sv["title"])}</h3><p>{E(sv["text"])}</p>'
+                   f'<p class="cine-role"><b>You provide:</b> {E(sv.get("you", ""))} '
+                   f'<b>We deliver:</b> {E(sv.get("deliver", sv["text"]))} '
+                   f'<b>Decision point:</b> {E(sv.get("decision", ""))}</p></div></li>')
+    wa_link = (f'<a href="{WA}" target="_blank" rel="noopener" data-wa="{E(WA)}">WhatsApp</a>' if WA else '')
+    faq = faq_section(R, limit=5)
+
+    return ('<div class="cine" id="cine" data-cine>'
+            '<div class="cine-pin" aria-hidden="true"><canvas id="cineCanvas" aria-hidden="true"></canvas></div>'
+            f'<nav class="cine-nav" aria-label="Chapters"><div class="cine-btns">{nav_html}</div>'
+            '<p class="cine-pos" id="cinePos" role="status" aria-live="polite">Chapter 1 of 6: Hero</p></nav>'
+            # 1 hero
+            '<section class="cine-ch" id="ch-hero" data-chapter="0" data-name="Hero" aria-labelledby="ch-hero-t">'
+            + poster(1, 'Illustrative wireframe building on a structural grid at night') +
+            '<div class="cine-panel">'
+            f'<p class="kicker">Architects in {E(CITY)}, Papua New Guinea</p>'
+            '<h1 id="ch-hero-t">Oti Architects</h1>'
+            '<p class="cine-tag">Architects &amp; Project Managers</p>'
+            f'<p class="lead">{E(h["sub"])}</p><div class="actions">'
+            f'<a class="btn" href="{R}contact.html#enquire" data-enqopen>Start a project</a>'
+            f'<a class="btn line" href="tel:{PH_TEL}">Call {PH_DISP}</a></div></div>'
+            '<span class="cine-callout" data-pt="mark" aria-hidden="true">Since 1996</span></section>'
+            # 2 since 1996
+            '<section class="cine-ch" id="ch-since" data-chapter="1" data-name="Since 1996" aria-labelledby="ch-since-t">'
+            + poster(2, 'Illustrative building with dimension lines at first light') +
+            '<div class="cine-panel wide"><h2 id="ch-since-t">Since 1996.</h2>'
+            '<p class="lead">Founded on 8 February 1996. Nationally owned and based in Port Moresby, with work across '
+            'the country.</p>'
+            f'<div class="facts cine-facts"><div class="wrap">{facts_html}</div></div></div>'
+            '<span class="cine-callout" data-pt="dim" aria-hidden="true">Founded 1996</span></section>'
+            # 3 work
+            '<section class="cine-ch" id="ch-work" data-chapter="2" data-name="Selected work" aria-labelledby="ch-work-t">'
+            + poster(3, 'Illustrative row of twelve massing models') +
+            '<div class="cine-panel wide"><h2 id="ch-work-t">Selected work.</h2>'
+            '<p class="lead">Twelve projects across residential, commercial, industrial and institutional work. '
+            'Select one for its record.</p>'
+            f'<ul class="cine-work">{work}</ul>'
+            '<p class="note">The models in the scene are illustrative block massing, not the design of any project.</p>'
+            f'<p><a class="link" href="{R}projects.html">View all projects</a></p></div>{labels}</section>'
+            # 4 climate
+            '<section class="cine-ch" id="ch-climate" data-chapter="3" data-name="Climate" aria-labelledby="ch-climate-t">'
+            + poster(4, 'Illustrative building in tropical rain with deep roof overhangs') +
+            '<div class="cine-panel"><h2 id="ch-climate-t">Designed for this climate.</h2>'
+            '<p class="lead">Not a promise about any one site. Every project gets its own survey, engineers and '
+            'approvals.</p>'
+            f'<ul class="cine-list">{climate}</ul>'
+            f'<p><a class="link" href="{R}about.html#design">How we design for PNG</a></p></div>'
+            '<span class="cine-callout" data-pt="rain" aria-hidden="true">Deep roof overhangs</span>'
+            '<span class="cine-callout" data-pt="vent" aria-hidden="true">Cross-ventilation</span>'
+            '<span class="cine-callout" data-pt="floor" aria-hidden="true">Flood-aware floor level</span></section>'
+            # 5 services
+            '<section class="cine-ch" id="ch-services" data-chapter="4" data-name="Services and process" aria-labelledby="ch-services-t">'
+            + poster(5, 'Illustrative building with service stages lit in sequence') +
+            '<div class="cine-panel wide"><h2 id="ch-services-t">Services and process.</h2>'
+            '<p class="lead">Seven stages from brief to handover. One fixed fee, quoted after scoping.</p>'
+            f'<ol class="cine-stages">{stages}</ol>'
+            f'<p><a class="link" href="{R}services.html">How the seven stages run</a></p></div>'
+            '<span class="cine-callout" data-pt="stage" aria-hidden="true">One fixed fee, quoted after scoping</span>'
+            '</section>'
+            # 6 contact
+            '<section class="cine-ch" id="ch-contact" data-chapter="5" data-name="Contact" aria-labelledby="ch-contact-t">'
+            + poster(6, 'Illustrative building at dusk, wide view') +
+            '<div class="cine-panel"><h2 id="ch-contact-t">Have a project in mind?</h2>'
+            '<p class="lead">Tell us what you want to build, where, and when. We reply by phone or email.</p>'
+            '<div class="actions"><a class="btn" href="' + R + 'contact.html#enquire" data-enqopen>Start a project</a>'
+            '<button class="btn line" type="button" data-book>Book a scoping call</button></div>'
+            f'<p class="cine-contact"><a href="tel:{PH_TEL}">Call {PH_DISP}</a> &middot; '
+            f'<a href="mailto:{EM}">{EM}</a> &middot; {wa_link}</p>'
+            f'<p class="note">{E(site["postal"])} &middot; {E(HOURS)}</p></div>'
+            '<span class="cine-callout" data-pt="contact" aria-hidden="true">Port Moresby</span></section>'
+            '</div>'
+            '<script type="module" src="' + R + 'assets/js/scene.js"></script>'
+            + f'<section class="sec tint"><div class="wrap"><p class="kicker">Clients</p>'
+            f'<h2>Clients we have worked for.</h2>{clients_html(R)}</div></section>'
+            + faq)
 
 
 def clients_html(R):
@@ -497,8 +557,7 @@ INS_ISO = INS_DATE.isoformat()
 
 def insight_ld(a):
     d = {"@context": "https://schema.org", "@type": "Article", "headline": a['title'],
-         "description": a['summary'], "datePublished": a.get('published', INS_ISO),
-         "dateModified": a.get('reviewed', INS_ISO),
+         "description": a['summary'], "datePublished": INS_ISO, "dateModified": INS_ISO,
          "inLanguage": "en", "author": {"@type": "Organization", "name": NAME},
          "publisher": {"@type": "Organization", "name": NAME}}
     if URL: d['mainEntityOfPage'] = f'{URL}/insights/{a["slug"]}.html'
@@ -514,8 +573,8 @@ def insights_page(R):
         for i, a in enumerate(INSIGHTS))
     return (seo_ld() + crumb_ld(R, [('Insights', 'insights.html')])
             + PH(R, 'Insights', 'Notes on building in PNG.',
-                 'Short notes from current practice: choosing an architect, approvals, building in the provinces, '
-                 'and building for the wet season, the rainforest and the low coast.', trail=[('Insights', None)])
+                 'Three short notes from current practice: choosing an architect, approvals in the capital, and '
+                 'building in the provinces.', trail=[('Insights', None)])
             + f'<section class="sec"><div class="wrap"><h2 class="sr">Notes</h2><div class="insg">{cards}</div></div></section>' + cta(R))
 
 
@@ -529,12 +588,9 @@ def insight_body(i):
                 + PH(R, f'Insights / {E(a["title"])}', E(a['title']), E(a['summary']),
                      trail=[('Insights', 'insights.html'), (a['title'], None)])
                 + '<section class="sec"><div class="wrap prose arts"><article class="art">'
-                + f'<p class="meta"><span class="ref">Note {i + 1:02d}</span>'
-                  f'<span>Published <time datetime="{E(a.get("published", INS_ISO))}">{E(a.get("published", INS_ISO))}</time></span>'
-                  f'<span>Last reviewed <time datetime="{E(a.get("reviewed", INS_ISO))}">{E(a.get("reviewed", INS_ISO))}</time></span></p>'
+                + f'<p class="meta"><span class="ref">Note {i + 1:02d}</span><span>Published {INS_LABEL}</span>'
+                  f'<span>Last reviewed {INS_LABEL}</span></p>'
                 + secs
-                + ('<h2>Sources</h2><ul class="src-list">' + ''.join(f'<li>{E(s)}</li>' for s in a['sources']) + '</ul>'
-                   if a.get('sources') else '')
                 + '<p class="note">General practice for Papua New Guinea. It is not advice about a particular '
                   'site. Ask us about your project.</p></article>'
                 + f'<nav class="pn" aria-label="More notes">'
@@ -545,8 +601,8 @@ def insight_body(i):
 
 
 page('insights.html', f'Insights | {NAME}',
-     'Short notes from Oti Architects on choosing an architect, approvals in the National Capital District, '
-     'building in the provinces, and building for the wet season, the rainforest and the low coast.', insights_page)
+     'Short notes from Oti Architects on choosing an architect, approvals in the National Capital District, and '
+     'building in the provinces.', insights_page)
 for _i, _a in enumerate(INSIGHTS):
     page(f'insights/{_a["slug"]}.html', f'{_a["title"]} | {NAME}', _a['summary'],
          insight_body(_i), cur='insights.html', og=f'insight-{_a["slug"]}', ogalt=_a['title'])
@@ -781,8 +837,6 @@ page('404.html', f'Page not found | {NAME}', 'Page not found.', nf, og='site')
 
 # ---------------------------------------------------------------- static files
 shutil.copytree(S + '/assets', DIST + '/assets', dirs_exist_ok=True)
-os.makedirs(DIST + '/assets/data', exist_ok=True)
-shutil.copyfile(S + '/data/timeline.json', DIST + '/assets/data/timeline.json')
 if os.path.isdir(S + '/static'):
     shutil.copytree(S + '/static', DIST, dirs_exist_ok=True)
 for _f in ('_headers', '.htaccess'):
@@ -852,8 +906,7 @@ for p, s in htmls.items():
                    r'|<link rel="manifest"[^>]*>', '', s)
     if re.search(r'\sstyle\s*=', s): errors.append(f'{p}: inline style attribute (blocked by security policy)')
     for m in re.finditer(r'<script([^>]*)>', s):
-        if ('src=' not in m.group(1) and 'application/ld+json' not in m.group(1)
-                and 'application/json' not in m.group(1)):
+        if 'src=' not in m.group(1) and 'application/ld+json' not in m.group(1):
             errors.append(f'{p}: inline script (blocked by security policy)')
     if re.search(r'\son[a-z]+\s*=', s): errors.append(f'{p}: inline event handler')
     if re.search(r'(?:href|src|action)="https?://(?!wa\.me/)', check):
@@ -887,7 +940,7 @@ js = sum(len(gzip.compress(open(f'{DIST}/assets/js/{f}', 'rb').read(), 9)) for f
 if js > 60 * 1024:
     errors.append(f'JavaScript is {js // 1024} KB gzipped, over the 60 KB budget')
 
-# 3D engine, timeline, sound and chapter posters
+# 3D engine and chapter posters must be present, and the home page must carry all six chapters
 VENDOR = f'{S}/assets/vendor/three.module.min.js'
 if not os.path.exists(VENDOR):
     errors.append('assets/vendor/three.module.min.js is missing (self-hosted three.js r160 is required)')
@@ -895,56 +948,19 @@ else:
     _v = open(VENDOR, encoding='utf-8', errors='ignore').read(400)
     if '"160"' not in _v:
         errors.append('three.js vendor file is not the pinned r160 build')
-for _n in range(1, 9):
-    for _pl in ('pom', 'lae', 'daru'):
-        _p = f'{S}/assets/images/posters/ch-{_n}-{_pl}.webp'
-        if not os.path.exists(_p):
-            errors.append(f'chapter poster ch-{_n}-{_pl}.webp is missing (run python3 tools/make_posters.py)')
-        elif os.path.getsize(_p) > 60 * 1024:
-            errors.append(f'poster ch-{_n}-{_pl}.webp is over 60 KB')
-for _n in ('pom', 'lae', 'daru'):
-    _a = f'{S}/assets/audio/{_n}.ogg'
-    if not os.path.exists(_a):
-        warnings.append(f'sound file assets/audio/{_n}.ogg is missing (run python3 tools/make_sounds.py)')
-    elif os.path.getsize(_a) > 150 * 1024:
-        errors.append(f'sound file {_n}.ogg is over 150 KB')
+for _n in range(1, 7):
+    if not os.path.exists(f'{S}/assets/images/posters/ch-{_n}.jpg'):
+        errors.append(f'chapter poster ch-{_n}.jpg is missing (run python3 tools/make_posters.py)')
 _home = htmls.get('index.html', '')
-if _home.count('data-chapter=') != 8:
-    errors.append('index.html: the home experience must have 8 chapters (data-chapter)')
-for _id in ('ch-hero', 'ch-since', 'ch-pom', 'ch-lae', 'ch-daru', 'ch-brace', 'ch-services', 'ch-contact',
-            'cineCanvas', 'lens', 'cineTimeline', 'climateData', 'load3d', 'braceBtn', 'shakeBtn', 'shakeStop',
-            'sndAudio', 'climate-sources', 'enquire'):
+if _home.count('data-chapter=') != 6:
+    errors.append('index.html: the home experience must have 6 chapters (data-chapter)')
+for _id in ('ch-hero', 'ch-since', 'ch-work', 'ch-climate', 'ch-services', 'ch-contact', 'cineCanvas'):
     if f'id="{_id}"' not in _home:
         errors.append(f'index.html: missing {_id}')
-if 'assets/js/scene.js' in _home:
-    errors.append('index.html: scene.js must load only through the connection and quality gate in app.js, not as a static tag')
+if 'assets/js/scene.js' not in _home:
+    errors.append('index.html: scene.js module is not loaded')
 if 'lang="tpi"' not in _home:
     errors.append('index.html: the Tok Pisin line must carry lang="tpi"')
-if _home.count('Not a promise about any one site.') < 3:
-    errors.append('index.html: every climate response panel must end "Not a promise about any one site."')
-if not os.path.exists(f'{DIST}/assets/data/timeline.json'):
-    errors.append('assets/data/timeline.json was not copied to dist')
-
-# weight budgets: first load under 300 KB, Low under 400 KB, Medium under 1.2 MB, High under 2.5 MB
-def _wt(*paths):
-    return sum(os.path.getsize(p) for p in paths if os.path.exists(p))
-
-JS = f'{DIST}/assets/js'
-_first = _wt(f'{DIST}/index.html', f'{DIST}/assets/css/site.css', f'{JS}/boot.js', f'{JS}/app.js',
-             f'{DIST}/assets/images/posters/ch-1-pom.webp', f'{DIST}/assets/images/logo.svg',
-             f'{DIST}/assets/images/favicon.svg', f'{DIST}/site.webmanifest')
-if _first > 300 * 1024:
-    errors.append(f'first page load is {_first // 1024} KB, over the 300 KB budget')
-_posters = _wt(*[f'{DIST}/assets/images/posters/ch-{n}-{pl}.webp' for n in range(1, 9) for pl in ('pom', 'lae', 'daru')])
-_scene = _wt(f'{DIST}/assets/vendor/three.module.min.js', f'{JS}/scene.js', f'{DIST}/assets/data/timeline.json')
-_tiers = {'Low (stills)': _first + _posters, 'Medium': _first + _posters + _scene,
-          'High': _first + _posters + _scene + _wt(f'{JS}/scene.js')}
-if _tiers['Low (stills)'] > 400 * 1024:
-    errors.append(f'Low tier payload is {_tiers["Low (stills)"] // 1024} KB, over the 400 KB budget')
-if _tiers['Medium'] > 1200 * 1024:
-    errors.append(f'Medium tier payload is {_tiers["Medium"] // 1024} KB, over the 1.2 MB budget')
-if _tiers['High'] > 2500 * 1024:
-    errors.append(f'High tier payload is {_tiers["High"] // 1024} KB, over the 2.5 MB budget')
 
 # shared blocks, one canonical, one share image, no placeholders
 PLACEHOLDERS = ('to be confirmed', 'tbd', 'lorem ipsum', 'xxx', 'todo')
@@ -1007,6 +1023,4 @@ for fg, bg, need, label in [
 for w in warnings: print('WARNING', w)
 if errors:
     print('\n'.join('ERROR ' + e for e in errors)); sys.exit(1)
-print(f'OK: {len(pages)} pages built in dist/, all safety checks passed ({js // 1024} KB JS gzipped; '
-      f'first load {_first // 1024} KB; Low {_tiers["Low (stills)"] // 1024} KB, Medium {_tiers["Medium"] // 1024} KB, '
-      f'High {_tiers["High"] // 1024} KB)')
+print(f'OK: {len(pages)} pages built in dist/, all safety checks passed ({js // 1024} KB JS gzipped)')

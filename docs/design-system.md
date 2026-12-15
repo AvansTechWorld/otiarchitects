@@ -53,7 +53,7 @@ Large headings stay at or above -0.025em tracking.
 ## Components
 
 - **Header**: sticky; brand, primary nav, "Book a scoping call" (secondary), "Start a project"
-  (primary), Display menu (Theme, Low bandwidth, Pause animation, Quality, Sound), phone on desktop.
+  (primary), Display menu (Theme, Low bandwidth, Pause animation), phone on desktop.
 - **Footer**: one everywhere. Brand, contact block, grouped nav (Company, Work, Resources,
   Legal), Back to top, copyright, Tok Pisin line (`lang="tpi"`), source credit.
 - **Buttons**: `.btn` primary, `.btn.line` secondary, `.btn.out` fallback send options.
@@ -76,22 +76,3 @@ control sets `.rmx` and persists the choice. Motion never hides content.
 Plain, confident, sentence case. Short sentences. Active voice. No filler, no invented facts.
 Company name is `Oti Architects` everywhere; `Oti Architects Ltd` only on legal, privacy and
 capability pages. See `docs/style.md`.
-
-## v13 additions: the film, the lens and the tiers
-
-- **Film chapters.** Eight chapters on the home page, one idea per chapter: title, since 1996,
-  Port Moresby (with the monsoon turn), Lae, Daru, built to stand, services, contact. The film
-  is driven by `src/data/timeline.json`; see `docs/3d-notes.md`.
-- **Climate lens** (chapter 3 panel): `.lens` with `.lbtn` buttons (`aria-pressed`), labelled
-  range inputs with `<output>` text values, a checkbox and a select for Compare. Active choice
-  uses the navy fill in the light theme and the pale fill in the dark theme; both keep 4.5:1 or
-  better text contrast. `.lens-resp` panels have an ochre left rule and end with the promise line.
-- **Scene palette** (kept inside the scene, never used for UI text): dry-grass gold, laterite
-  earth, forest green, lagoon teal and monsoon slate. Brand tokens stay for the interface.
-- **Brand tokens and type.** Navy `#0A1560`, ochre `#B4762A`, night `#070C22`, signal blue
-  `#0459F1`, pale blue `#A9C6FF`, mist `#F4F5F8`, slate `#4A5266`. Georgia for display, system
-  sans for text, light and dark themes. Wordmark and labels read in sentence case, never all caps.
-- **Sound** lives in the Display menu only, as a text button that reads "Sound off" or "Sound on".
-- **Quality** is a labelled native select: Auto (detected), High, Medium, Low: stills only.
-- **Debug overlay** (`?debug`): small monospace panel, dark translucent surface, `aria-hidden`.
-- **Posters**: 24 WebP stills (8 chapters by 3 places) in `src/assets/images/posters/`.
